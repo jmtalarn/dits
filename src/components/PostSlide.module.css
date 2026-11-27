@@ -649,3 +649,6 @@
     color: #fff;
     font-weight: 700
 }
+.bookmarkedActive {
+  color: #38bdf8; /* Bluesky sky-blue accent */
+}

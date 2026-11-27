@@ -1,4 +1,5 @@
-export const ru = {
+import type { Dictionary } from './types';
+export const ru: Dictionary = {
   common: {
     close: 'Закрыть',
     cancel: 'Отмена',
@@ -52,6 +53,7 @@ export const ru = {
     notifications: 'Уведомления',
     newPost: 'Новый пост',
     discoverFeedName: 'Рекомендации',
+    bookmarks: 'Закладки',
   },
   contentFilter: {
     title: 'Модерация контента',
@@ -73,12 +75,6 @@ export const ru = {
     english: 'English',
     spanish: 'Español',
     catalan: 'Català',
-    german: 'Deutsch',
-    french: 'Français',
-    portuguese: 'Português',
-    japanese: '日本語',
-    korean: '한국어',
-    russian: 'Русский',
   },
   loader: {
     loadingDits: 'Загрузка Dits',
@@ -136,6 +132,11 @@ export const ru = {
     linkCopied: 'Ссылка скопирована',
     copiedTitle: 'Скопировано!',
     shareOrCopyTitle: 'Поделиться или скопировать ссылку',
+    bookmark: 'Добавить в закладки',
+    removeBookmark: 'Удалить из закладок',
+    bookmarked: 'Добавлено в закладки',
+    bookmarkRemoved: 'Удалено из закладок',
+    signInToBookmark: 'Войдите, чтобы добавлять посты в закладки',
   },
   quote: {
     replyingTo: 'В ответ @{{handle}}',
@@ -168,5 +169,11 @@ export const ru = {
     tapForSound: '🔇 Нажмите для звука',
     soundOn: '🔊 Звук включён',
     fullscreenVideo: 'Видео на весь экран',
+  },
+  bookmarks: {
+    title: 'Закладки',
+    empty: 'Пока нет сохранённых постов. Добавляйте посты в закладки, чтобы прочитать позже.',
+    loadError: 'Ошибка загрузки закладок',
+    backToFeed: 'Назад к ленте',
   },
 };

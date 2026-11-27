@@ -54,6 +54,7 @@ export const ca: Dictionary = {
     notifications: 'Notificacions',
     newPost: 'Nova publicació',
     discoverFeedName: 'Descobreix',
+    bookmarks: 'Desats',
   },
   contentFilter: {
     title: 'Moderació de contingut',
@@ -132,6 +133,11 @@ export const ca: Dictionary = {
     linkCopied: 'Enllaç copiat',
     copiedTitle: 'Copiat!',
     shareOrCopyTitle: 'Comparteix o copia l’enllaç',
+    bookmark: 'Desa la publicació',
+    removeBookmark: 'Elimina dels desats',
+    bookmarked: 'Desat',
+    bookmarkRemoved: 'Eliminat dels desats',
+    signInToBookmark: 'Inicia la sessió per desar publicacions',
   },
   quote: {
     replyingTo: 'Responent a @{{handle}}',
@@ -164,5 +170,11 @@ export const ca: Dictionary = {
     tapForSound: '🔇 Toca per activar el so',
     soundOn: '🔊 So activat',
     fullscreenVideo: 'Vídeo a pantalla completa',
+  },
+  bookmarks: {
+    title: 'Desats',
+    empty: 'Encara no tens publicacions desades. Desa publicacions per llegir-les més tard.',
+    loadError: 'Error en carregar els desats',
+    backToFeed: 'Torna al canal',
   },
 };

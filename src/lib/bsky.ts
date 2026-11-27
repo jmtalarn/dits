@@ -8,3 +8,4 @@ export * from './bsky/profiles';
 export * from './bsky/filters';
 export * from './bsky/notifications';
 export * from './bsky/search';
+export * from './bsky/bookmarks'; 

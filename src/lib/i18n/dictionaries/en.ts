@@ -52,6 +52,7 @@ export const en = {
     notifications: 'Notifications',
     newPost: 'New post',
     discoverFeedName: 'Discover',
+    bookmarks: 'Bookmarks',
   },
   contentFilter: {
     title: 'Content Moderation',
@@ -130,6 +131,12 @@ export const en = {
     linkCopied: 'Link copied',
     copiedTitle: 'Copied!',
     shareOrCopyTitle: 'Share or copy link',
+    
+    bookmark: 'Bookmark post',
+    removeBookmark: 'Remove bookmark',
+    bookmarked: 'Saved to bookmarks',
+    bookmarkRemoved: 'Removed from bookmarks',
+    signInToBookmark: 'Sign in to bookmark posts',
   },
   quote: {
     replyingTo: 'Replying to @{{handle}}',
@@ -162,5 +169,11 @@ export const en = {
     tapForSound: '🔇 Tap for sound',
     soundOn: '🔊 Sound on',
     fullscreenVideo: 'Fullscreen video',
+  },
+  bookmarks: {
+    title: 'Bookmarks',
+    empty: 'No saved posts yet. Bookmark posts to read them later.',
+    loadError: 'Error loading bookmarks',
+    backToFeed: 'Back to feed',
   },
 };

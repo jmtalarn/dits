@@ -1,4 +1,4 @@
-import { AppBskyRichtextFacet } from '@atproto/api';
+import { AppBskyFeedDefs, AppBskyRichtextFacet } from '@atproto/api';
 
 export interface DitsQuoteData {
   uri: string;
@@ -64,6 +64,7 @@ export interface DitsPost {
   repostCount: number;
   viewerLikeUri?: string;
   viewerRepostUri?: string;
+  viewerBookmarked?: boolean;
   slides: DitsSlideItem[];
   quotePreview?: DitsQuoteData;
   externalLink?: DitsExternalLink;
@@ -72,6 +73,7 @@ export interface DitsPost {
     handle: string;
     displayName?: string;
   };
+
 }
 
 export interface DitsComment {
@@ -132,4 +134,14 @@ export interface DitsActorSearchResult {
   displayName?: string;
   avatar?: string;
   description?: string;
+}
+
+export interface BookmarkItemResponse {
+  createdAt: string;
+  item: AppBskyFeedDefs.PostView | { $type: string };
+}
+
+export interface GetBookmarksResponse {
+  bookmarks: BookmarkItemResponse[];
+  cursor?: string;
 }

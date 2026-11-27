@@ -1,4 +1,6 @@
-export const pt = {
+import type { Dictionary } from './types';
+
+export const pt: Dictionary = {
   common: {
     close: 'Fechar',
     cancel: 'Cancelar',
@@ -52,6 +54,7 @@ export const pt = {
     notifications: 'Notificações',
     newPost: 'Novo post',
     discoverFeedName: 'Descobrir',
+    bookmarks: 'Salvos',
   },
   contentFilter: {
     title: 'Moderação de conteúdo',
@@ -73,12 +76,6 @@ export const pt = {
     english: 'English',
     spanish: 'Español',
     catalan: 'Català',
-    german: 'Deutsch',
-    french: 'Français',
-    portuguese: 'Português',
-    japanese: '日本語',
-    korean: '한국어',
-    russian: 'Русский',
   },
   loader: {
     loadingDits: 'Carregando Dits',
@@ -136,6 +133,11 @@ export const pt = {
     linkCopied: 'Link copiado',
     copiedTitle: 'Copiado!',
     shareOrCopyTitle: 'Compartilhar ou copiar link',
+    bookmark: 'Salvar post',
+    removeBookmark: 'Remover dos salvos',
+    bookmarked: 'Salvo',
+    bookmarkRemoved: 'Removido dos salvos',
+    signInToBookmark: 'Entre para salvar posts',
   },
   quote: {
     replyingTo: 'Respondendo a @{{handle}}',
@@ -168,5 +170,11 @@ export const pt = {
     tapForSound: '🔇 Toque para ativar o som',
     soundOn: '🔊 Som ativado',
     fullscreenVideo: 'Vídeo em tela cheia',
+  },
+  bookmarks: {
+    title: 'Salvos',
+    empty: 'Nenhum post salvo ainda. Salve posts para ler mais tarde.',
+    loadError: 'Erro ao carregar salvos',
+    backToFeed: 'Voltar ao feed',
   },
 };

@@ -520,6 +520,7 @@ export function parseFeedItems(
       repostCount: rootPost.repostCount || 0,
       viewerLikeUri: rootPost.viewer?.like,
       viewerRepostUri: rootPost.viewer?.repost,
+      viewerBookmarked: Boolean(rootPost.viewer?.bookmarked),
       slides,
       quotePreview: context?.preview,
       externalLink: extractExternalLink(rootPost.embed),

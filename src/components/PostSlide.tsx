@@ -1,7 +1,17 @@
 'use client';
 
-import { DitsPost, getBlueskyPostUrl, DitsSlideItem, getQuotedThreadSlides, toggleReaction, getSavedSession, getAuthorThreadSlides, } from '@/lib/bsky';
-import { Heart, Repeat2, MessageCircle, Share2, Check } from 'lucide-react';
+import {
+    DitsPost,
+    getBlueskyPostUrl,
+    DitsSlideItem,
+    getQuotedThreadSlides,
+    toggleReaction,
+    toggleBookmark,
+    getSavedSession,
+    getAuthorThreadSlides,
+} from '@/lib/bsky';
+
+import { Heart, Repeat2, MessageCircle, Share2, Check, Bookmark } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import CommentsDrawer from './CommentsDrawer';
 import styles from './PostSlide.module.css';
@@ -24,6 +34,8 @@ export default function PostSlide({ post }: { post: DitsPost }) {
     const [repostCount, setRepostCount] = useState(post.repostCount);
     const [selectedActor, setSelectedActor] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
+    const [isBookmarked, setIsBookmarked] = useState(Boolean(post.viewerBookmarked));
+    const [isSaving, setIsSaving] = useState(false);
 
     const carouselRef = useRef<HTMLDivElement | null>(null);
     const isDragging = useRef(false);
@@ -166,6 +178,32 @@ export default function PostSlide({ post }: { post: DitsPost }) {
             setRepostCount(prevCount);
         }
     };
+
+    const handleToggleBookmark = async () => {
+        const session = getSavedSession();
+        if (!session) return alert(t('postSlide.signInToBookmark'));
+        if (isSaving) return;
+
+        const prevBookmarked = isBookmarked;
+
+        // Optimistic UI update
+        setIsBookmarked(!prevBookmarked);
+        setIsSaving(true);
+
+        try {
+            const nextState = await toggleBookmark(
+                session,
+                post.uri,
+                post.cid,
+                prevBookmarked
+            );
+            setIsBookmarked(nextState);
+        } catch {
+            setIsBookmarked(prevBookmarked);
+        } finally {
+            setIsSaving(false);
+        }
+    };
     // Switch the big bottom author dynamically when swiping into a quoted post
     const currentSlide = slides.at(activeSlide);
     const activeAuthor =
@@ -276,48 +314,48 @@ export default function PostSlide({ post }: { post: DitsPost }) {
             {/* Big Bottom Footer: Author on Left, Actions on Right */}
             <div className={styles.bottomFooter}>
                 <div className={styles.authorColumn}>
-                <button
-                    type="button"
-                    onClick={() => setSelectedActor(activeAuthor.handle)}
-                    className={styles.authorRow}
-                    style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', padding: 0 }}
-                >
-                    {activeAuthor.avatar && (
-                        <img src={activeAuthor.avatar} alt={activeAuthor.handle} className={styles.avatarLarge} />
-                    )}
-
-                    <div className={styles.authorMeta}>
-                        {post.repostedBy && (
-                            <div className={styles.repostedBadge}>
-                                <Repeat2 size={13} />
-                                <span>
-                                    {t('postSlide.repostedBy')}{' '}
-                                    <span
-                                        role="button"
-                                        tabIndex={0}
-                                        className={styles.repostedName}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedActor(post.repostedBy!.handle);
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter' || e.key === ' ') {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                setSelectedActor(post.repostedBy!.handle);
-                                            }
-                                        }}
-                                    >
-                                        {post.repostedBy.displayName || `@${post.repostedBy.handle}`}
-                                    </span>
-                                </span>
-                            </div>
+                    <button
+                        type="button"
+                        onClick={() => setSelectedActor(activeAuthor.handle)}
+                        className={styles.authorRow}
+                        style={{ background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', padding: 0 }}
+                    >
+                        {activeAuthor.avatar && (
+                            <img src={activeAuthor.avatar} alt={activeAuthor.handle} className={styles.avatarLarge} />
                         )}
 
-                        <span className={styles.authorNameLarge}>{activeAuthor.name}</span>
-                        <span className={styles.authorHandle}>@{activeAuthor.handle}</span>
-                    </div>
-                </button>
+                        <div className={styles.authorMeta}>
+                            {post.repostedBy && (
+                                <div className={styles.repostedBadge}>
+                                    <Repeat2 size={13} />
+                                    <span>
+                                        {t('postSlide.repostedBy')}{' '}
+                                        <span
+                                            role="button"
+                                            tabIndex={0}
+                                            className={styles.repostedName}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setSelectedActor(post.repostedBy!.handle);
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    setSelectedActor(post.repostedBy!.handle);
+                                                }
+                                            }}
+                                        >
+                                            {post.repostedBy.displayName || `@${post.repostedBy.handle}`}
+                                        </span>
+                                    </span>
+                                </div>
+                            )}
+
+                            <span className={styles.authorNameLarge}>{activeAuthor.name}</span>
+                            <span className={styles.authorHandle}>@{activeAuthor.handle}</span>
+                        </div>
+                    </button>
                 </div>
                 <div className={styles.rightActionRail}>
                     <button
@@ -327,7 +365,7 @@ export default function PostSlide({ post }: { post: DitsPost }) {
                         aria-label={t('common.like')}
                     >
                         <span className={styles.actionIconCircle}>
-                        <Heart size={20} fill={likeUri ? 'currentColor' : 'none'} />
+                            <Heart size={20} fill={likeUri ? 'currentColor' : 'none'} />
                         </span>
                         <span className={styles.actionCount}>{likeCount}</span>
                     </button>
@@ -339,7 +377,7 @@ export default function PostSlide({ post }: { post: DitsPost }) {
                         aria-label={t('common.comments')}
                     >
                         <span className={styles.actionIconCircle}>
-                        <MessageCircle size={20} />
+                            <MessageCircle size={20} />
                         </span>
                         <span className={styles.actionCount}>{replyCount}</span>
                     </button>
@@ -351,9 +389,21 @@ export default function PostSlide({ post }: { post: DitsPost }) {
                         aria-label={t('common.repost')}
                     >
                         <span className={styles.actionIconCircle}>
-                        <Repeat2 size={20} />
+                            <Repeat2 size={20} />
                         </span>
                         <span className={styles.actionCount}>{repostCount}</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleToggleBookmark}
+                        className={`${styles.actionButton} ${isBookmarked ? styles.bookmarkedActive : ''}`}
+                        aria-label={isBookmarked ? t('postSlide.removeBookmark') : t('postSlide.bookmark')}
+                        title={isBookmarked ? t('postSlide.removeBookmark') : t('postSlide.bookmark')}
+                    >
+                        <span className={styles.actionIconCircle}>
+                            <Bookmark size={20} fill={isBookmarked ? 'currentColor' : 'none'} />
+                        </span>
+                        <span className={styles.actionCount} />
                     </button>
                     <button
                         type="button"
@@ -363,7 +413,7 @@ export default function PostSlide({ post }: { post: DitsPost }) {
                         title={copied ? t('postSlide.copiedTitle') : t('postSlide.shareOrCopyTitle')}
                     >
                         <span className={styles.actionIconCircle}>
-                        {copied ? <Check size={22} color="#10b981" /> : <Share2 size={22} />}
+                            {copied ? <Check size={22} color="#10b981" /> : <Share2 size={22} />}
                         </span>
                         <span className={styles.actionCount}>{/*copied ? 'Copied' : 'Share'*/}</span>
                     </button>

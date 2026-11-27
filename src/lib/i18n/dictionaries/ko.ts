@@ -1,4 +1,5 @@
-export const ko = {
+import type { Dictionary } from './types';
+export const ko: Dictionary = {
   common: {
     close: '닫기',
     cancel: '취소',
@@ -52,6 +53,7 @@ export const ko = {
     notifications: '알림',
     newPost: '새 게시물',
     discoverFeedName: '둘러보기',
+    bookmarks: '북마크',
   },
   contentFilter: {
     title: '콘텐츠 관리',
@@ -73,12 +75,6 @@ export const ko = {
     english: 'English',
     spanish: 'Español',
     catalan: 'Català',
-    german: 'Deutsch',
-    french: 'Français',
-    portuguese: 'Português',
-    japanese: '日本語',
-    korean: '한국어',
-    russian: 'Русский',
   },
   loader: {
     loadingDits: 'Dits 불러오는 중',
@@ -136,6 +132,11 @@ export const ko = {
     linkCopied: '링크 복사됨',
     copiedTitle: '복사 완료!',
     shareOrCopyTitle: '링크 공유 또는 복사',
+    bookmark: '게시물 북마크',
+    removeBookmark: '북마크 삭제',
+    bookmarked: '북마크에 저장됨',
+    bookmarkRemoved: '북마크에서 제거됨',
+    signInToBookmark: '게시물을 북마크하려면 로그인하세요',
   },
   quote: {
     replyingTo: '@{{handle}}님에게 답글 보내는 중',
@@ -168,5 +169,11 @@ export const ko = {
     tapForSound: '🔇 소리 켜려면 탭하세요',
     soundOn: '🔊 소리 켜짐',
     fullscreenVideo: '전체 화면 동영상',
+  },
+  bookmarks: {
+    title: '북마크',
+    empty: '저장된 게시물이 없습니다. 나중에 읽을 게시물을 북마크하세요.',
+    loadError: '북마크를 불러오는 중 오류 발생',
+    backToFeed: '피드로 돌아가기',
   },
 };

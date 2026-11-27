@@ -1,4 +1,5 @@
-export const ja = {
+import type { Dictionary } from './types';
+export const ja: Dictionary = {
   common: {
     close: '閉じる',
     cancel: 'キャンセル',
@@ -52,6 +53,7 @@ export const ja = {
     notifications: '通知',
     newPost: '新規投稿',
     discoverFeedName: '見つける',
+    bookmarks: 'ブックマーク',
   },
   contentFilter: {
     title: 'コンテンツモデレーション',
@@ -73,12 +75,6 @@ export const ja = {
     english: 'English',
     spanish: 'Español',
     catalan: 'Català',
-    german: 'Deutsch',
-    french: 'Français',
-    portuguese: 'Português',
-    japanese: '日本語',
-    korean: '한국어',
-    russian: 'Русский',
   },
   loader: {
     loadingDits: 'Ditsを読み込み中',
@@ -136,6 +132,11 @@ export const ja = {
     linkCopied: 'リンクをコピーしました',
     copiedTitle: 'コピー完了！',
     shareOrCopyTitle: 'リンクを共有またはコピー',
+    bookmark: '投稿をブックマーク',
+    removeBookmark: 'ブックマークを解除',
+    bookmarked: 'ブックマークに保存しました',
+    bookmarkRemoved: 'ブックマークから削除しました',
+    signInToBookmark: 'ブックマークするにはログインしてください',
   },
   quote: {
     replyingTo: '@{{handle}} への返信',
@@ -168,5 +169,11 @@ export const ja = {
     tapForSound: '🔇 タップして音声をオン',
     soundOn: '🔊 音声オン',
     fullscreenVideo: '全画面動画',
+  },
+  bookmarks: {
+    title: 'ブックマーク',
+    empty: '保存した投稿はまだありません。投稿をブックマークして後で読みましょう。',
+    loadError: 'ブックマークの読み込みエラー',
+    backToFeed: 'フィードに戻る',
   },
 };

@@ -54,6 +54,7 @@ export const es: Dictionary = {
     notifications: 'Notificaciones',
     newPost: 'Nueva publicación',
     discoverFeedName: 'Descubrir',
+    bookmarks: 'Guardados',
   },
   contentFilter: {
     title: 'Moderación de contenido',
@@ -132,6 +133,11 @@ export const es: Dictionary = {
     linkCopied: 'Enlace copiado',
     copiedTitle: '¡Copiado!',
     shareOrCopyTitle: 'Compartir o copiar enlace',
+    bookmark: 'Guardar publicación',
+    removeBookmark: 'Quitar de guardados',
+    bookmarked: 'Guardado',
+    bookmarkRemoved: 'Quitado de guardados',
+    signInToBookmark: 'Inicia sesión para guardar publicaciones',
   },
   quote: {
     replyingTo: 'Respondiendo a @{{handle}}',
@@ -164,5 +170,11 @@ export const es: Dictionary = {
     tapForSound: '🔇 Toca para activar el sonido',
     soundOn: '🔊 Sonido activado',
     fullscreenVideo: 'Vídeo a pantalla completa',
+  },
+  bookmarks: {
+    title: 'Guardados',
+    empty: 'Aún no tienes publicaciones guardadas. Guarda publicaciones para leerlas más tarde.',
+    loadError: 'Error al cargar los guardados',
+    backToFeed: 'Volver al feed',
   },
 };

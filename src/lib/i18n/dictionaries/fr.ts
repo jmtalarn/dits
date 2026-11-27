@@ -1,4 +1,5 @@
-export const fr = {
+import type { Dictionary } from './types';
+export const fr: Dictionary = {
   common: {
     close: 'Fermer',
     cancel: 'Annuler',
@@ -52,6 +53,7 @@ export const fr = {
     notifications: 'Notifications',
     newPost: 'Nouvelle publication',
     discoverFeedName: 'Découvrir',
+    bookmarks: 'Signets',
   },
   contentFilter: {
     title: 'Modération du contenu',
@@ -73,12 +75,6 @@ export const fr = {
     english: 'English',
     spanish: 'Español',
     catalan: 'Català',
-    german: 'Deutsch',
-    french: 'Français',
-    portuguese: 'Português',
-    japanese: '日本語',
-    korean: '한국어',
-    russian: 'Русский',
   },
   loader: {
     loadingDits: 'Chargement de Dits',
@@ -136,6 +132,11 @@ export const fr = {
     linkCopied: 'Lien copié',
     copiedTitle: 'Copié !',
     shareOrCopyTitle: 'Partager ou copier le lien',
+    bookmark: 'Ajouter aux signets',
+    removeBookmark: 'Retirer des signets',
+    bookmarked: 'Ajouté aux signets',
+    bookmarkRemoved: 'Retiré des signets',
+    signInToBookmark: 'Connectez-vous pour ajouter des signets',
   },
   quote: {
     replyingTo: 'En réponse à @{{handle}}',
@@ -168,5 +169,11 @@ export const fr = {
     tapForSound: '🔇 Appuyez pour le son',
     soundOn: '🔊 Son activé',
     fullscreenVideo: 'Vidéo en plein écran',
+  },
+  bookmarks: {
+    title: 'Signets',
+    empty: 'Aucune publication enregistrée. Ajoutez des publications à vos signets pour les lire plus tard.',
+    loadError: 'Erreur lors du chargement des signets',
+    backToFeed: 'Retour au fil',
   },
 };

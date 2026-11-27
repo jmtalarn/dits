@@ -1,4 +1,5 @@
-export const de = {
+import type { Dictionary } from './types';
+export const de: Dictionary = {
   common: {
     close: 'Schließen',
     cancel: 'Abbrechen',
@@ -52,6 +53,7 @@ export const de = {
     notifications: 'Mitteilungen',
     newPost: 'Neuer Beitrag',
     discoverFeedName: 'Entdecken',
+    bookmarks: 'Lesezeichen',
   },
   contentFilter: {
     title: 'Inhaltsmoderation',
@@ -73,12 +75,6 @@ export const de = {
     english: 'English',
     spanish: 'Español',
     catalan: 'Català',
-    german: 'Deutsch',
-    french: 'Français',
-    portuguese: 'Português',
-    japanese: '日本語',
-    korean: '한국어',
-    russian: 'Русский',
   },
   loader: {
     loadingDits: 'Dits wird geladen',
@@ -136,6 +132,11 @@ export const de = {
     linkCopied: 'Link kopiert',
     copiedTitle: 'Kopiert!',
     shareOrCopyTitle: 'Link teilen oder kopieren',
+    bookmark: 'Beitrag merken',
+    removeBookmark: 'Lesezeichen entfernen',
+    bookmarked: 'Zu Lesezeichen hinzugefügt',
+    bookmarkRemoved: 'Aus Lesezeichen entfernt',
+    signInToBookmark: 'Melde dich an, um Beiträge zu merken',
   },
   quote: {
     replyingTo: 'Antwort an @{{handle}}',
@@ -168,5 +169,11 @@ export const de = {
     tapForSound: '🔇 Für Ton tippen',
     soundOn: '🔊 Ton an',
     fullscreenVideo: 'Vollbildvideo',
+  },
+  bookmarks: {
+    title: 'Lesezeichen',
+    empty: 'Noch keine gespeicherten Beiträge. Merke Beiträge, um sie später zu lesen.',
+    loadError: 'Fehler beim Laden der Lesezeichen',
+    backToFeed: 'Zurück zum Feed',
   },
 };

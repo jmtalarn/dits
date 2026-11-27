@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Plus, User, LogOut, Shield, Search, Bell, Globe } from 'lucide-react';
+import { Plus, Search, Bell } from 'lucide-react';
 import { AtpSessionData } from '@atproto/api';
 import {
     getVisualFeed,
@@ -28,7 +28,8 @@ import NotificationsModal from './NotificationsModal';
 import SearchModal from './SearchModal';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 import LanguageModal from './LanguageModal';
-import { SUPPORTED_LANGUAGES } from '@/lib/i18n';
+import BookmarksModal from './BookmarksModal';
+import AccountMenu from './AccountMenu';
 
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID || 'dev';
 const FEED_CACHE_KEY = `dits_feed_cache_${BUILD_ID}`;
@@ -42,7 +43,7 @@ interface CachedFeedState {
 }
 
 export default function ClientFeed() {
-    const { t, localeSetting } = useI18n();
+    const { t } = useI18n();
     const [session, setSession] = useState<AtpSessionData | null>(null);
     const [sessionChecked, setSessionChecked] = useState(false);
     const [myAvatar, setMyAvatar] = useState<string | undefined>(undefined);
@@ -69,6 +70,7 @@ export default function ClientFeed() {
     const [unreadCount, setUnreadCount] = useState(0);
     const [showSearch, setShowSearch] = useState(false);
     const [showLanguageModal, setShowLanguageModal] = useState(false);
+    const [showBookmarks, setShowBookmarks] = useState(false);
 
     // Restore saved session & fetch user avatar
     useEffect(() => {
@@ -305,74 +307,29 @@ export default function ClientFeed() {
             <header className={styles.topBar}>
                 {/* Left Slot: Profile Avatar Menu (or Brand Mark when logged out) */}
                 {session ? (
-                    <div className={styles.profileMenuWrapper}>
-                        <button
-                            type="button"
-                            onClick={() => setShowMenu((prev) => !prev)}
-                            className={styles.avatarBtn}
-                            aria-label={t('feed.accountMenu')}
-                        >
-                            {myAvatar ? (
-                                <img src={myAvatar} alt={session.handle} className={styles.navAvatarImg} />
-                            ) : (
-                                <User size={18} />
-                            )}
-                        </button>
-
-                        {showMenu && (
-                            <div className={styles.dropdownMenu}>
-                                <div className={styles.dropdownHeader}>@{session.handle}</div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setShowMenu(false);
-                                        setShowMyProfile(true);
-                                    }}
-                                    className={styles.dropdownItem}
-                                >
-                                    <User size={15} />
-                                    <span>{t('feed.myProfile')}</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setShowMenu(false);
-                                        setShowLanguageModal(true);
-                                    }}
-                                    className={styles.dropdownItem}
-                                >
-                                    <Globe size={16} />
-                                    <span>
-                                        {t('language.title')}:{' '}
-                                        <strong>
-                                            {localeSetting === 'auto'
-                                                ? t('language.auto')
-                                                : SUPPORTED_LANGUAGES.find((l) => l.code === localeSetting)?.nativeName}
-                                        </strong>
-                                    </span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setShowMenu(false);
-                                        setShowFilters(true);
-                                    }}
-                                    className={styles.dropdownItem}
-                                >
-                                    <Shield size={15} />
-                                    <span>{t('feed.contentFilters')}</span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className={styles.dropdownItemDanger}
-                                >
-                                    <LogOut size={15} />
-                                    <span>{t('feed.signOut')}</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                    <AccountMenu
+                        session={session}
+                        myAvatar={myAvatar}
+                        isOpen={showMenu}
+                        onToggle={() => setShowMenu((prev) => !prev)}
+                        onOpenProfile={() => {
+                            setShowMenu(false);
+                            setShowMyProfile(true);
+                        }}
+                        onOpenBookmarks={() => {
+                            setShowMenu(false);
+                            setShowBookmarks(true);
+                        }}
+                        onOpenLanguage={() => {
+                            setShowMenu(false);
+                            setShowLanguageModal(true);
+                        }}
+                        onOpenFilters={() => {
+                            setShowMenu(false);
+                            setShowFilters(true);
+                        }}
+                        onLogout={handleLogout}
+                    />
                 ) : (
                     <span className={styles.brandPill}>dits</span>
                 )}
@@ -555,6 +512,9 @@ export default function ClientFeed() {
             {showSearch && <SearchModal onClose={() => setShowSearch(false)} />}
             {showLanguageModal && (
                 <LanguageModal onClose={() => setShowLanguageModal(false)} />
+            )}
+            {showBookmarks && (
+                <BookmarksModal onClose={() => setShowBookmarks(false)} />
             )}
         </>
     );
