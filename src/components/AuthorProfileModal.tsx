@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { X, Play, ArrowLeft } from 'lucide-react';
+import { X, Play, ArrowLeft, MoreHorizontal, VolumeX, Volume2, Ban } from 'lucide-react';
 import {
     getActorProfile,
     toggleFollowActor,
     getSavedSession,
     DitsProfile,
     DitsPost,
+    toggleMuteActor,
+    toggleBlockActor,
 } from '@/lib/bsky';
 import PostSlide from './PostSlide';
 import { DitsMiniSpinner } from './DitsLoader';
@@ -27,9 +29,24 @@ export default function AuthorProfileModal({ actor, onClose }: AuthorProfileModa
     const [followUri, setFollowUri] = useState<string | undefined>(undefined);
     const [followersCount, setFollowersCount] = useState(0);
     const [selectedPostIndex, setSelectedPostIndex] = useState<number | null>(null);
+    const [isMuted, setIsMuted] = useState(false);
+    const [blockUri, setBlockUri] = useState<string | undefined>(undefined);
+    const [actionPending, setActionPending] = useState(false);
+    const [showActionsMenu, setShowActionsMenu] = useState(false);
+    const menuRef = useRef<HTMLDivElement | null>(null);
 
     const feedScrollRef = useRef<HTMLDivElement | null>(null);
     const session = getSavedSession();
+    useEffect(() => {
+        if (!showActionsMenu) return;
+        const handleClickOutside = (e: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+                setShowActionsMenu(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [showActionsMenu]);
 
     useEffect(() => {
         if (!actor) return;
@@ -45,6 +62,8 @@ export default function AuthorProfileModal({ actor, onClose }: AuthorProfileModa
                 setPosts(nextPosts);
                 setFollowUri(nextProfile.viewerFollowUri);
                 setFollowersCount(nextProfile.followersCount);
+                setIsMuted(Boolean(nextProfile.viewerMuted));
+                setBlockUri(nextProfile.viewerBlockingUri);
             })
             .catch((err) => {
                 if (!cancelled) console.error('Failed to load profile:', err);
@@ -91,6 +110,67 @@ export default function AuthorProfileModal({ actor, onClose }: AuthorProfileModa
             setFollowersCount(prevCount);
         }
     };
+    const handleToggleMute = async () => {
+        const session = getSavedSession();
+        if (!session) return alert(t('authorProfile.signInToManage'));
+        if (!profile) return;
+        if (actionPending) return;
+
+        const prevMuted = isMuted;
+        setIsMuted(!prevMuted);
+        setActionPending(true);
+
+        try {
+            const nextMuted = await toggleMuteActor(session, profile.did, prevMuted);
+            setIsMuted(nextMuted);
+            if (nextMuted) {
+                window.dispatchEvent(
+                    new CustomEvent('dits:actor-restricted', { detail: { did: profile.did } })
+                );
+            }
+        } catch {
+            setIsMuted(prevMuted);
+        } finally {
+            setActionPending(false);
+        }
+    };
+
+    const handleToggleBlock = async () => {
+        if (!session) return alert(t('authorProfile.signInToManage'));
+        if (!profile || actionPending) return;
+
+        if (!blockUri && !window.confirm(t('authorProfile.confirmBlock', { handle: profile.handle }))) {
+            return;
+        }
+
+        const prevBlockUri = blockUri;
+        const wasFollowing = Boolean(followUri);
+        setBlockUri(prevBlockUri ? undefined : 'pending');
+        setActionPending(true);
+
+        try {
+            const nextUri = await toggleBlockActor(
+                session,
+                profile.did,
+                prevBlockUri === 'pending' ? undefined : prevBlockUri
+            );
+            setBlockUri(nextUri);
+            if (nextUri) {
+                window.dispatchEvent(
+                    new CustomEvent('dits:actor-restricted', { detail: { did: profile.did } })
+                );
+            }
+            // Bluesky automatically removes follow relationships upon blocking
+            if (nextUri && wasFollowing) {
+                setFollowUri(undefined);
+                setFollowersCount((c) => Math.max(0, c - 1));
+            }
+        } catch {
+            setBlockUri(prevBlockUri);
+        } finally {
+            setActionPending(false);
+        }
+    };
 
     return (
         <div className={styles.backdrop} onClick={onClose}>
@@ -115,19 +195,104 @@ export default function AuthorProfileModal({ actor, onClose }: AuthorProfileModa
                             )}
 
                             {session && session.did !== profile.did && (
-                                <button
-                                    type="button"
-                                    onClick={handleToggleFollow}
-                                    className={followUri ? styles.followingBtn : styles.followBtn}
-                                >
-                                    {followUri ? t('authorProfile.following') : t('authorProfile.follow')}
-                                </button>
+                                <div className={styles.profileActionsRow}>
+                                    {!blockUri && !profile.viewerBlockedBy && (
+                                        <button
+                                            type="button"
+                                            onClick={handleToggleFollow}
+                                            className={followUri ? styles.followingBtn : styles.followBtn}
+                                        >
+                                            {followUri ? t('authorProfile.following') : t('authorProfile.follow')}
+                                        </button>
+                                    )}
+
+                                    {blockUri && (
+                                        <button
+                                            type="button"
+                                            onClick={handleToggleBlock}
+                                            disabled={actionPending}
+                                            className={styles.blockedPillButton}
+                                        >
+                                            <Ban size={15} />
+                                            <span>{t('authorProfile.blockedBadge')}</span>
+                                        </button>
+                                    )}
+
+                                    <div ref={menuRef} className={styles.moreMenuWrapper}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowActionsMenu((prev) => !prev)}
+                                            className={styles.moreButton}
+                                            aria-label={t('authorProfile.moreActions')}
+                                            aria-expanded={showActionsMenu}
+                                        >
+                                            <MoreHorizontal size={18} />
+                                        </button>
+
+                                        {showActionsMenu && (
+                                            <div className={styles.moreDropdown} role="menu">
+                                                <button
+                                                    type="button"
+                                                    role="menuitem"
+                                                    disabled={actionPending}
+                                                    onClick={() => {
+                                                        setShowActionsMenu(false);
+                                                        handleToggleMute();
+                                                    }}
+                                                    className={styles.dropdownItem}
+                                                >
+                                                    {isMuted ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                                                    <span>
+                                                        {isMuted
+                                                            ? t('authorProfile.unmuteAccount')
+                                                            : t('authorProfile.muteAccount')}
+                                                    </span>
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    role="menuitem"
+                                                    disabled={actionPending}
+                                                    onClick={() => {
+                                                        setShowActionsMenu(false);
+                                                        handleToggleBlock();
+                                                    }}
+                                                    className={`${styles.dropdownItem} ${styles.dropdownItemDanger}`}
+                                                >
+                                                    <Ban size={16} />
+                                                    <span>
+                                                        {blockUri
+                                                            ? t('authorProfile.unblockAccount')
+                                                            : t('authorProfile.blockAccount')}
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
                             )}
                         </div>
 
                         <div className={styles.bioSection}>
                             <h2 className={styles.displayName}>{profile.displayName || profile.handle}</h2>
-                            <span className={styles.handle}>@{profile.handle}</span>
+                            <div className={styles.handleRow}>
+                                <span className={styles.handle}>@{profile.handle}</span>
+
+                                {isMuted && (
+                                    <span className={styles.statusNotice}>
+                                        <VolumeX size={12} />
+                                        <span>{t('authorProfile.mutedBadge')}</span>
+                                    </span>
+                                )}
+
+                                {profile.viewerBlockedBy && (
+                                    <span className={styles.statusNoticeDanger}>
+                                        <Ban size={12} />
+                                        <span>{t('authorProfile.blockedByNotice')}</span>
+                                    </span>
+                                )}
+                            </div>
+
                             {profile.description && <p className={styles.bio}>{profile.description}</p>}
 
                             <div className={styles.statsRow}>

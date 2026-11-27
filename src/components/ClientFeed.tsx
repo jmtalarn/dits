@@ -114,6 +114,20 @@ export default function ClientFeed() {
         },
         [activeTab, selectedFeed.uri]
     );
+    // Immediately remove posts from newly muted or blocked accounts
+    useEffect(() => {
+        const handleActorRestricted = (e: Event) => {
+            const { did } = (e as CustomEvent<{ did: string }>).detail;
+            setPosts((prev) => {
+                const updated = prev.filter((p) => p.author.did !== did);
+                saveFeedCache(updated, cursor, feedRef.current?.scrollTop || 0);
+                return updated;
+            });
+        };
+
+        window.addEventListener('dits:actor-restricted', handleActorRestricted);
+        return () => window.removeEventListener('dits:actor-restricted', handleActorRestricted);
+    }, [cursor, saveFeedCache]);
 
     // Load feed whenever session or active tab changes
     useEffect(() => {
@@ -247,7 +261,11 @@ export default function ClientFeed() {
             showComposer ||
             showFeedPicker ||
             showFilters ||
-            showMyProfile;
+            showMyProfile ||
+            showBookmarks ||
+            showNotifications ||
+            showSearch ||
+            showLanguageModal;
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (isAnyModalOpen) return;

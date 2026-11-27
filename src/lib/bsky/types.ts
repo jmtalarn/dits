@@ -99,6 +99,9 @@ export interface DitsProfile {
   followsCount: number;
   postsCount: number;
   viewerFollowUri?: string;
+  viewerMuted?: boolean;
+  viewerBlockingUri?: string;
+  viewerBlockedBy?: boolean;
 }
 
 export interface DitsFeedGenerator {

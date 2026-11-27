@@ -9,7 +9,7 @@ import {
 } from '@atproto/api';
 import { getNsfwFilterConfig, isNsfwItem } from './moderation';
 import { DitsExternalLink, DitsPost, DitsQuoteData, DitsSlideItem } from './types';
-import { getMutedWords, matchesMutedWords } from '../bsky';
+import { getMutedWords, isRestrictedAuthor, matchesMutedWords } from '../bsky';
 
 const globalSeenThreadUris = new Set<string>();
 
@@ -316,10 +316,10 @@ function extractMediaFromEmbedList(embeds?: unknown[]): {
 } {
   const firstEmbed = embeds?.at(0) as
     | {
-        $type?: string;
-        media?: { $type?: string };
-        record?: { embeds?: unknown[]; record?: { embeds?: unknown[] } };
-      }
+      $type?: string;
+      media?: { $type?: string };
+      record?: { embeds?: unknown[]; record?: { embeds?: unknown[] } };
+    }
     | undefined;
 
   if (!firstEmbed) return {};
@@ -414,23 +414,34 @@ function extractContextSlide(
 
 
 export function parseFeedItems(
-    feed: AppBskyFeedDefs.FeedViewPost[],
-    options?: { mode?: 'following' | 'custom'; ignoreGlobalSeen?: boolean }
+  feed: AppBskyFeedDefs.FeedViewPost[],
+  options?: { mode?: 'following' | 'custom'; ignoreGlobalSeen?: boolean; includeMuted?: boolean }
 ): DitsPost[] {
   const seenUris = new Set<string>();
   const ditsPosts: DitsPost[] = [];
   const blockedConfig = getNsfwFilterConfig();
-  const hideReposts = getHideReposts();   
+  const hideReposts = getHideReposts();
   const mutedWords = getMutedWords();
   const ignoreGlobalSeen = Boolean(options?.ignoreGlobalSeen);
 
   for (const item of feed) {
+    //Skip posts from muted/blocked authors or reposted by muted/blocked users
+    const reposterViewer = AppBskyFeedDefs.isReasonRepost(item.reason)
+      ? item.reason.by.viewer
+      : undefined;
+
+    if (
+      isRestrictedAuthor(item.post.author.viewer) ||
+      isRestrictedAuthor(reposterViewer)
+    ) {
+      continue;
+    }
     if (isNsfwItem(item, blockedConfig)) continue;
-    
+
     // Check post text against muted words/phrases
     const itemRecord = item.post.record as { text?: string } | undefined;
     if (matchesMutedWords(itemRecord?.text, mutedWords)) continue;
-    
+
     const rawReason = item.reason as {
       $type?: string;
       by?: { handle?: string; displayName?: string };
@@ -451,14 +462,14 @@ export function parseFeedItems(
     // 2. Only promote reply.root if the root was ALSO written by the same author
     const rootPost =
       isSelfReply &&
-      item.reply &&
-      AppBskyFeedDefs.isPostView(item.reply.root) &&
-      item.reply.root.author.did === item.post.author.did
+        item.reply &&
+        AppBskyFeedDefs.isPostView(item.reply.root) &&
+        item.reply.root.author.did === item.post.author.did
         ? item.reply.root
         : item.post;
 
     // 3. Skip if either the root post or this specific post was already seen
-   if (
+    if (
       seenUris.has(rootPost.uri) ||
       (!ignoreGlobalSeen && globalSeenThreadUris.has(rootPost.uri))
     ) {
@@ -477,7 +488,19 @@ export function parseFeedItems(
       globalSeenThreadUris.add(rootPost.uri);
       globalSeenThreadUris.add(item.post.uri);
     }
+    const isBlockedAuthor = Boolean(
+      item.post.author.viewer?.blocking ||
+      item.post.author.viewer?.blockedBy ||
+      reposterViewer?.blocking ||
+      reposterViewer?.blockedBy
+    );
+    const isMutedAuthor = Boolean(
+      item.post.author.viewer?.muted || reposterViewer?.muted
+    );
 
+    if (isBlockedAuthor || (!options?.includeMuted && isMutedAuthor)) {
+      continue;
+    }
     const slides = extractPrimarySlides(rootPost);
     const context = rootPost.uri === item.post.uri ? extractContextSlide(item) : null;
 
@@ -496,12 +519,12 @@ export function parseFeedItems(
 
     const hasThreadContinuation = isSelfReply || (rootPost.replyCount || 0) > 0;
     const repostedBy =
-        AppBskyFeedDefs.isReasonRepost(item.reason)
-            ? {
-                handle: item.reason.by.handle,
-                displayName: item.reason.by.displayName,
-            }
-            : undefined;
+      AppBskyFeedDefs.isReasonRepost(item.reason)
+        ? {
+          handle: item.reason.by.handle,
+          displayName: item.reason.by.displayName,
+        }
+        : undefined;
 
     ditsPosts.push({
       uri: rootPost.uri,
@@ -524,7 +547,7 @@ export function parseFeedItems(
       slides,
       quotePreview: context?.preview,
       externalLink: extractExternalLink(rootPost.embed),
-      threadRootUri: hasThreadContinuation ? rootPost.uri : undefined, 
+      threadRootUri: hasThreadContinuation ? rootPost.uri : undefined,
       repostedBy: repostedBy,
     });
   }

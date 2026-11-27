@@ -26,19 +26,22 @@ export async function getActorProfile(
 
     if (!profileRes.ok) throw new Error('Could not load profile');
     const p = await profileRes.json();
+    const isBlocked = Boolean(p.viewer?.blocking || p.viewer?.blockedBy);
 
     let feedData: { feed?: unknown[] } = { feed: [] };
-    if (feedRes.ok) {
-        feedData = await feedRes.json();
-    } else {
-        // Fallback to public AppView if PDS proxy rejects getAuthorFeed
-        const publicFeedUrl = new URL('/xrpc/app.bsky.feed.getAuthorFeed', BSKY_PUBLIC_API);
-        publicFeedUrl.searchParams.set('actor', p.did || cleanActor);
-        publicFeedUrl.searchParams.set('filter', 'posts_and_author_threads');
-        publicFeedUrl.searchParams.set('limit', '30');
-        const fallbackRes = await fetch(publicFeedUrl.toString(), { headers });
-        if (fallbackRes.ok) {
-            feedData = await fallbackRes.json();
+    if (!isBlocked) {
+        if (feedRes.ok) {
+            feedData = await feedRes.json();
+        } else {
+            // Fallback to public AppView if PDS proxy rejects getAuthorFeed
+            const publicFeedUrl = new URL('/xrpc/app.bsky.feed.getAuthorFeed', BSKY_PUBLIC_API);
+            publicFeedUrl.searchParams.set('actor', p.did || cleanActor);
+            publicFeedUrl.searchParams.set('filter', 'posts_and_author_threads');
+            publicFeedUrl.searchParams.set('limit', '30');
+            const fallbackRes = await fetch(publicFeedUrl.toString(), { headers });
+            if (fallbackRes.ok) {
+                feedData = await fallbackRes.json();
+            }
         }
     }
     return {
@@ -53,11 +56,15 @@ export async function getActorProfile(
             followsCount: p.followsCount || 0,
             postsCount: p.postsCount || 0,
             viewerFollowUri: p.viewer?.following,
+            viewerMuted: Boolean(p.viewer?.muted),
+            viewerBlockingUri: p.viewer?.blocking,
+            viewerBlockedBy: Boolean(p.viewer?.blockedBy),
         },
         posts: parseFeedItems(
             (feedData.feed || []) as AppBskyFeedDefs.FeedViewPost[]
             , {
                 ignoreGlobalSeen: true,
+                includeMuted: true,
             }
         ),
     };

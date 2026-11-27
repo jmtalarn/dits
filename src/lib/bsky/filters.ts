@@ -27,3 +27,12 @@ export function matchesMutedWords(text: string | undefined, mutedWords: string[]
   const lower = text.toLowerCase();
   return mutedWords.some((term) => lower.includes(term));
 }
+
+// Helper to check if an actor is muted or blocked in either direction
+export function isRestrictedAuthor(viewer?: {
+  muted?: boolean;
+  blocking?: string;
+  blockedBy?: boolean;
+}): boolean {
+  return Boolean(viewer?.muted || viewer?.blocking || viewer?.blockedBy);
+}
