@@ -133,7 +133,9 @@ export async function createDitsPost(
   text: string,
   imageFiles: File[] = [],
   altTexts: string[] = [],
-  externalLink?: ComposerLinkPreview | null
+  externalLink?: ComposerLinkPreview | null,
+  videoFile?: File | null,
+  onVideoStatus?: (status: string) => void
 ): Promise<DitsPost> {
 
   const uploadedImages: { alt: string; image: unknown }[] = [];
@@ -168,7 +170,13 @@ export async function createDitsPost(
     createdAt: new Date().toISOString(),
   };
 
-  if (uploadedImages.length > 0) {
+   if (videoFile) {
+    const videoBlob = await uploadBlueskyVideo(session, videoFile, onVideoStatus);
+    record.embed = {
+      $type: 'app.bsky.embed.video',
+      video: videoBlob,
+    };
+  } else if (uploadedImages.length > 0) {
     record.embed = { $type: 'app.bsky.embed.images', images: uploadedImages };
   } else if (externalLink) {
     let thumbBlob: unknown = undefined;
@@ -263,5 +271,75 @@ export async function createDitsPost(
     ...(formattedExternalLink ? { externalLink: formattedExternalLink } : {}),
   };
 }
+
+async function uploadBlueskyVideo(
+  session: AtpSessionData,
+  videoFile: File,
+  onStatusChange?: (status: string) => void
+): Promise<unknown> {
+  // 1. Request a short-lived service auth token for video.bsky.app
+  const pdsHost = new URL(BSKY_PDS_HOST).hostname;
+  const authUrl = new URL(`${BSKY_PDS_HOST}/xrpc/com.atproto.server.getServiceAuth`);
+  authUrl.searchParams.set('aud', `did:web:${pdsHost}`);
+  authUrl.searchParams.set('lxm', 'com.atproto.repo.uploadBlob');
+  authUrl.searchParams.set('exp', String(Math.floor(Date.now() / 1000) + 60 * 30));
+
+  const tokenRes = await authorizedFetch(authUrl.toString(), { method: 'GET' }, session);
+  if (!tokenRes.ok) throw new Error('Failed to authorize video upload');
+  const { token } = (await tokenRes.json()) as { token: string };
+
+  // 2. Upload video bytes to Bluesky's video service
+  onStatusChange?.('uploading');
+  const uploadUrl = new URL('https://bsky.app');
+  uploadUrl.searchParams.set('did', session.did);
+  uploadUrl.searchParams.set('name', videoFile.name || 'video.mp4');
+
+  const uploadRes = await fetch(uploadUrl.toString(), {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': videoFile.type || 'video/mp4',
+    },
+    body: videoFile,
+  });
+
+  if (!uploadRes.ok) {
+    const errText = await uploadRes.text();
+    throw new Error(`Video upload failed: ${errText || uploadRes.status}`);
+  }
+
+  let job = (await uploadRes.json()) as {
+    jobId: string;
+    state: string;
+    blob?: unknown;
+    error?: string;
+  };
+
+  // 3. Poll job status until transcoding finishes
+  onStatusChange?.('processing');
+  const statusUrl = new URL('https://bsky.app');
+  statusUrl.searchParams.set('jobId', job.jobId);
+
+  for (let attempt = 0; attempt < 40; attempt++) {
+    if (job.state === 'JOB_STATE_COMPLETED' && job.blob) {
+      return job.blob;
+    }
+    if (job.state === 'JOB_STATE_FAILED') {
+      throw new Error(job.error || 'Video processing failed');
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const pollRes = await fetch(statusUrl.toString(), {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (pollRes.ok) {
+      const pollData = (await pollRes.json()) as { jobStatus: typeof job };
+      job = pollData.jobStatus;
+    }
+  }
+
+  throw new Error('Video processing timed out');
+}
+
 
 

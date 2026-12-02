@@ -65,6 +65,12 @@ export const en = {
     noGifsFound: 'No GIFs found',
     addGif: 'GIF',
     removeGif: 'Remove GIF',
+    draftRestored: 'Draft restored',
+    discardDraft: 'Discard',
+    addVideo: 'Video',
+    removeVideo: 'Remove video',
+    uploadingVideo: 'Uploading video...',
+    processingVideo: 'Processing video...',
   },
   feed: {
     loadError: 'Error loading feed',
