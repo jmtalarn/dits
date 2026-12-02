@@ -61,6 +61,11 @@ export const ja: Dictionary = {
     altPlaceholder: '視覚障害のある方のためにこの画像を説明してください...',
     loadingLinkPreview: 'リンクプレビューを読み込み中...',
     removeLinkPreview: 'リンクプレビューを削除',
+    searchGifsPlaceholder: 'GIFを検索...',
+    loadingGifs: 'GIFを読み込み中...',
+    noGifsFound: 'GIFが見つかりません',
+    addGif: 'GIF',
+    removeGif: 'GIFを削除',
   },
   feed: {
     loadError: 'フィードの読み込みエラー',

@@ -60,6 +60,11 @@ export const en = {
     altPlaceholder: 'Describe this image for people with visual impairments...',
     loadingLinkPreview: 'Loading link preview...',
     removeLinkPreview: 'Remove link preview',
+    searchGifsPlaceholder: 'Search GIFs...',
+    loadingGifs: 'Loading GIFs...',
+    noGifsFound: 'No GIFs found',
+    addGif: 'GIF',
+    removeGif: 'Remove GIF',
   },
   feed: {
     loadError: 'Error loading feed',

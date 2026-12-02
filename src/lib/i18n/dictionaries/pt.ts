@@ -62,6 +62,11 @@ export const pt: Dictionary = {
     altPlaceholder: 'Descreva esta imagem para pessoas com deficiência visual...',
     loadingLinkPreview: 'Carregando visualização do link...',
     removeLinkPreview: 'Remover visualização do link',
+    searchGifsPlaceholder: 'Pesquisar GIFs...',
+    loadingGifs: 'Carregando GIFs...',
+    noGifsFound: 'Nenhum GIF encontrado',
+    addGif: 'GIF',
+    removeGif: 'Remover GIF',
   },
   feed: {
     loadError: 'Erro ao carregar o feed',

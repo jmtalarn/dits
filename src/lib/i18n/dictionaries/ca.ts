@@ -62,6 +62,11 @@ export const ca: Dictionary = {
     altPlaceholder: 'Descriu aquesta imatge per a persones amb discapacitats visuals...',
     loadingLinkPreview: 'Carregant previsualització d\'enllaç...',
     removeLinkPreview: 'Elimina la previsualització de l\'enllaç',
+    searchGifsPlaceholder: 'Cercar GIFs...',
+    loadingGifs: 'Carregant GIFs...',
+    noGifsFound: 'No s\'han trobat GIFs',
+    addGif: 'GIF',
+    removeGif: 'Elimina el GIF',
   },
   feed: {
     loadError: 'Error en carregar el canal',

@@ -168,7 +168,7 @@ export async function createDitsPost(
     createdAt: new Date().toISOString(),
   };
 
-if (uploadedImages.length > 0) {
+  if (uploadedImages.length > 0) {
     record.embed = { $type: 'app.bsky.embed.images', images: uploadedImages };
   } else if (externalLink) {
     let thumbBlob: unknown = undefined;
@@ -197,7 +197,7 @@ if (uploadedImages.length > 0) {
       } catch {
         // Proceed without thumbnail if remote image blocks hotlinking/CORS
       }
-    }   
+    }
     record.embed = {
       $type: 'app.bsky.embed.external',
       external: {
@@ -221,14 +221,19 @@ if (uploadedImages.length > 0) {
 
   if (!res.ok) throw new Error('Failed to publish post');
   const created = (await res.json()) as { uri: string; cid: string };
+  const isGifExternal =
+    uploadedImages.length === 0 &&
+    Boolean(externalLink?.uri.split('?')[0].toLowerCase().endsWith('.gif'));
 
   const slides: DitsSlideItem[] =
     localPreviews.length > 0
       ? localPreviews.map((img) => ({ type: 'image', image: img }))
-      : [{ type: 'text', text: rt.text, facets: rt.facets }];
+      : isGifExternal && externalLink
+        ? [{ type: 'gif', gifUrl: externalLink.uri, image: externalLink.thumb ? { fullsize: externalLink.thumb, alt: externalLink.title } : undefined }]
+        : [{ type: 'text', text: rt.text, facets: rt.facets }];
 
-     let formattedExternalLink: DitsExternalLink | undefined = undefined;
-  if (uploadedImages.length === 0 && externalLink) {
+  let formattedExternalLink: DitsExternalLink | undefined = undefined;
+  if (uploadedImages.length === 0 && externalLink && !isGifExternal) {
     let domain = '';
     try {
       domain = new URL(externalLink.uri).hostname.replace(/^www\./, '');
@@ -242,8 +247,8 @@ if (uploadedImages.length > 0) {
       thumb: externalLink.thumb,
       domain,
     };
-  }   
-  
+  }
+
   return {
     uri: created.uri,
     cid: created.cid,

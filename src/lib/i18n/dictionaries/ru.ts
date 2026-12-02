@@ -61,6 +61,11 @@ export const ru: Dictionary = {
     altPlaceholder: 'Опишите это изображение для людей с нарушениями зрения...',
     loadingLinkPreview: 'Загрузка предпросмотра ссылки...',
     removeLinkPreview: 'Удалить предпросмотр ссылки',
+    searchGifsPlaceholder: 'Поиск GIF...',
+    loadingGifs: 'Загрузка GIF...',
+    noGifsFound: 'GIF не найдены',
+    addGif: 'GIF',
+    removeGif: 'Удалить GIF',
   },
   feed: {
     loadError: 'Ошибка загрузки ленты',

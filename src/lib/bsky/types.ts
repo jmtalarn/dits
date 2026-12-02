@@ -155,3 +155,13 @@ export interface ComposerLinkPreview {
   description: string;
   thumb?: string;
 }
+
+export interface DitsGifItem {
+  id: string;
+  title: string;
+  previewUrl: string; // Small MP4/GIF for fast grid scrolling
+  fullGifUrl: string; // Direct .gif URL for Bluesky external embed
+  thumbUrl: string;   // Static JPEG/PNG frame for Bluesky embed thumb
+  width: number;
+  height: number;
+}

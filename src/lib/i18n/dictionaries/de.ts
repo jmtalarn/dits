@@ -61,6 +61,11 @@ export const de: Dictionary = {
     altPlaceholder: 'Beschreibe dieses Bild für Menschen mit Sehbehinderungen...',
     loadingLinkPreview: 'Link-Vorschau wird geladen...',
     removeLinkPreview: 'Link-Vorschau entfernen',
+    searchGifsPlaceholder: 'GIFs suchen...',
+    loadingGifs: 'GIFs werden geladen...',
+    noGifsFound: 'Keine GIFs gefunden',
+    addGif: 'GIF',
+    removeGif: 'GIF entfernen',
   },
   feed: {
     loadError: 'Fehler beim Laden des Feeds',
