@@ -15,6 +15,8 @@ export const ca: Dictionary = {
     comments: 'Comentaris',
     repost: 'Republicació',
     sharePost: 'Comparteix la publicació',
+    reply: 'Respon',
+    done: 'Fet',
   },
   authorProfile: {
     signInToFollow: 'Inicia la sessió per seguir creadors',
@@ -43,6 +45,9 @@ export const ca: Dictionary = {
     placeholder: 'Escriu una resposta...',
     sendError: "No s'ha pogut enviar la resposta",
     signInToReply: 'Inicia la sessió per respondre a aquesta publicació',
+    viewMoreReplies: 'Mostra {{count}} respostes més',
+    replyingTo: 'Responent a @{{handle}}',
+    replyPlaceholder: 'Respon a @{{handle}}...',
   },
   composer: {
     posting: 'Publicant...',
@@ -52,6 +57,9 @@ export const ca: Dictionary = {
     removeImage: 'Elimina la imatge',
     publishError: 'Error en publicar',
     addPhotos: 'Afegeix fotos ({{count}}/{{max}})',
+    editAlt: 'Afegeix o edita el text ALT',
+    altEditorTitle: 'Imatge {{current}} de {{total}} — text ALT',
+    altPlaceholder: 'Descriu aquesta imatge per a persones amb discapacitats visuals...',
   },
   feed: {
     loadError: 'Error en carregar el canal',
@@ -175,6 +183,9 @@ export const ca: Dictionary = {
     part: 'Part {{n}}',
     quotedMediaAlt: 'Contingut multimèdia citat',
     contextMediaAlt: 'Contingut multimèdia de context',
+    threadRoot: 'Publicació original',
+    viewAltText: 'Veure descripció de la imatge',
+    altDescriptionTitle: 'Descripció ALT',
   },
   videoPlayer: {
     tapForSound: '🔇 Toca per activar el so',

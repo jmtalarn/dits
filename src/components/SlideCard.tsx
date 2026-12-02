@@ -30,6 +30,8 @@ export default function SlideCard({ slide, index, post, onGoToQuote }: SlideCard
 
     const [mentionedDid, setMentionedDid] = useState<string | null>(null);
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
+    const [showAltPopover, setShowAltPopover] = useState(false);
+
     const pointerStartX = useRef(0);
 
     const hasText = post.text.trim().length > 0;
@@ -146,6 +148,42 @@ export default function SlideCard({ slide, index, post, onGoToQuote }: SlideCard
                                     >
                                         <Maximize2 size={16} />
                                     </button>
+                                    {slide.image.alt?.trim() && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setShowAltPopover((prev) => !prev);
+                                                }}
+                                                className={styles.altBadgeBtn}
+                                                aria-label={t('slideCard.viewAltText')}
+                                                aria-expanded={showAltPopover}
+                                            >
+                                                ALT
+                                            </button>
+
+                                            {showAltPopover && (
+                                                <div
+                                                    className={styles.altPopover}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
+                                                    <div className={styles.altPopoverHeader}>
+                                                        <span>{t('slideCard.altDescriptionTitle')}</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowAltPopover(false)}
+                                                            className={styles.altPopoverClose}
+                                                            aria-label={t('common.close')}
+                                                        >
+                                                            ×
+                                                        </button>
+                                                    </div>
+                                                    <p className={styles.altPopoverText}>{slide.image.alt}</p>
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
                                 </>
                             )}
                             {slide.type === 'video' && slide.video && (

@@ -14,6 +14,8 @@ export const ru: Dictionary = {
     comments: 'Комментарии',
     repost: 'Репост',
     sharePost: 'Поделиться постом',
+    reply: 'Ответить',
+    done: 'Готово',
   },
   authorProfile: {
     signInToFollow: 'Войдите, чтобы подписываться на авторов',
@@ -42,6 +44,9 @@ export const ru: Dictionary = {
     placeholder: 'Написать ответ...',
     sendError: 'Не удалось отправить ответ',
     signInToReply: 'Войдите, чтобы ответить на этот пост',
+    viewMoreReplies: 'Показать ещё {{count}} ответов',
+    replyingTo: 'В ответ @{{handle}}',
+    replyPlaceholder: 'Ответить @{{handle}}...',
   },
   composer: {
     posting: 'Публикация...',
@@ -51,6 +56,9 @@ export const ru: Dictionary = {
     removeImage: 'Удалить изображение',
     publishError: 'Ошибка при публикации поста',
     addPhotos: 'Добавить фото ({{count}}/{{max}})',
+    editAlt: 'Добавить или отредактировать ALT-текст',
+    altEditorTitle: 'Изображение {{current}} из {{total}} — ALT-текст',
+    altPlaceholder: 'Опишите это изображение для людей с нарушениями зрения...',
   },
   feed: {
     loadError: 'Ошибка загрузки ленты',
@@ -174,6 +182,9 @@ export const ru: Dictionary = {
     part: 'Часть {{n}}',
     quotedMediaAlt: 'Цитируемое медиа',
     contextMediaAlt: 'Контекстное медиа',
+    threadRoot: 'Оригинальный пост',
+    viewAltText: 'Показать описание изображения',
+    altDescriptionTitle: 'ALT-описание',
   },
   videoPlayer: {
     tapForSound: '🔇 Нажмите для звука',

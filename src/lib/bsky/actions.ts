@@ -131,12 +131,14 @@ export async function toggleReaction(
 export async function createDitsPost(
   session: AtpSessionData,
   text: string,
-  imageFiles: File[] = []
+  imageFiles: File[] = [],
+  altTexts: string[] = []
 ): Promise<DitsPost> {
   const uploadedImages: { alt: string; image: unknown }[] = [];
   const localPreviews: { fullsize: string; alt: string }[] = [];
 
-  for (const file of imageFiles.slice(0, 4)) {
+  for (const [index, file] of imageFiles.slice(0, 4).entries()) {
+    const altText = (altTexts[index] || '').trim();
     const uploadRes = await authorizedFetch(
       `${BSKY_PDS_HOST}/xrpc/com.atproto.repo.uploadBlob`,
       {
@@ -149,9 +151,10 @@ export async function createDitsPost(
 
     if (!uploadRes.ok) throw new Error(`Failed to upload image: ${file.name}`);
     const uploadData = await uploadRes.json();
-    uploadedImages.push({ alt: '', image: uploadData.blob });
-    localPreviews.push({ fullsize: URL.createObjectURL(file), alt: file.name });
+    uploadedImages.push({ alt: altText, image: uploadData.blob });
+    localPreviews.push({ fullsize: URL.createObjectURL(file), alt: altText });
   }
+
 
   const rt = new RichText({ text: text.trim() });
   await rt.detectFacets(new Agent(BSKY_PUBLIC_API));

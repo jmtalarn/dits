@@ -14,6 +14,7 @@ export const en = {
     repost: 'Repost',
     sharePost: 'Share post',
     reply: 'Reply',
+    done: 'Done',
   },
   authorProfile: {
     signInToFollow: 'Sign in to follow creators',
@@ -54,6 +55,9 @@ export const en = {
     removeImage: 'Remove image',
     publishError: 'Error publishing post',
     addPhotos: 'Add photos ({{count}}/{{max}})',
+    editAlt: 'Add or edit ALT text',
+    altEditorTitle: 'Image {{current}} of {{total}} — ALT text',
+    altPlaceholder: 'Describe this image for people with visual impairments...',
   },
   feed: {
     loadError: 'Error loading feed',
@@ -178,7 +182,9 @@ export const en = {
     part: 'Part {{n}}',
     quotedMediaAlt: 'Quoted media',
     contextMediaAlt: 'Context media',
-    threadRoot: 'Original post'
+    threadRoot: 'Original post',
+     viewAltText: 'View image description',
+    altDescriptionTitle: 'ALT Description',
   },
   videoPlayer: {
     tapForSound: '🔇 Tap for sound',

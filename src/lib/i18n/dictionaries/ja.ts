@@ -14,6 +14,8 @@ export const ja: Dictionary = {
     comments: 'コメント',
     repost: 'リポスト',
     sharePost: '投稿を共有',
+    reply: '返信',
+    done: '完了',
   },
   authorProfile: {
     signInToFollow: 'クリエイターをフォローするにはログインしてください',
@@ -42,6 +44,9 @@ export const ja: Dictionary = {
     placeholder: '返信を入力...',
     sendError: '返信を送信できませんでした',
     signInToReply: 'この投稿に返信するにはログインしてください',
+    viewMoreReplies: 'さらに {{count}} 件の返信を表示',
+    replyingTo: '@{{handle}} への返信',
+    replyPlaceholder: '@{{handle}} に返信...',
   },
   composer: {
     posting: '投稿中...',
@@ -51,6 +56,9 @@ export const ja: Dictionary = {
     removeImage: '画像を削除',
     publishError: '投稿の公開中にエラーが発生しました',
     addPhotos: '写真を追加 ({{count}}/{{max}})',
+    editAlt: 'ALT テキストを追加または編集',
+    altEditorTitle: '画像 {{current}} / {{total}} — ALT テキスト',
+    altPlaceholder: '視覚障害のある方のためにこの画像を説明してください...',
   },
   feed: {
     loadError: 'フィードの読み込みエラー',
@@ -174,6 +182,9 @@ export const ja: Dictionary = {
     part: 'パート {{n}}',
     quotedMediaAlt: '引用メディア',
     contextMediaAlt: 'コンテキストメディア',
+    threadRoot: '元の投稿',
+    viewAltText: '画像の説明を表示',
+    altDescriptionTitle: 'ALT 説明',
   },
   videoPlayer: {
     tapForSound: '🔇 タップして音声をオン',

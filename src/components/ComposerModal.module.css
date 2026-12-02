@@ -146,3 +146,69 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+.altTagBtn {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(15, 15, 18, 0.8);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.altTagBtnActive {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.9);
+  color: #e0f2fe;
+}
+
+.altEditorBox {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.altEditorHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.altDoneBtn {
+  border: none;
+  background: none;
+  color: #38bdf8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.altTextarea {
+  width: 100%;
+  resize: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  padding: 8px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.altTextarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+}

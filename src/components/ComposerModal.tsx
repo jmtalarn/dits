@@ -24,23 +24,38 @@ export default function ComposerModal({
   const [previews, setPreviews] = useState<string[]>([]);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 1. Add altTexts & activeAltIndex state right below `previews`:
+  const [altTexts, setAltTexts] = useState<string[]>([]);
+  const [activeAltIndex, setActiveAltIndex] = useState<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
     if (selected.length === 0) return;
 
     const combinedFiles = [...files, ...selected].slice(0, 4);
+    const addedCount = combinedFiles.length - files.length;
     setFiles(combinedFiles);
     setPreviews(combinedFiles.map((f) => URL.createObjectURL(f)));
+    setAltTexts((prev) => [...prev, ...Array(addedCount).fill('')].slice(0, 4));
   };
 
   const removeImage = (index: number) => {
     const updatedFiles = files.filter((_, i) => i !== index);
     setFiles(updatedFiles);
     setPreviews(updatedFiles.map((f) => URL.createObjectURL(f)));
+    setAltTexts((prev) => prev.filter((_, i) => i !== index));
+    if (activeAltIndex === index) setActiveAltIndex(null);
+    else if (activeAltIndex !== null && activeAltIndex > index) {
+      setActiveAltIndex(activeAltIndex - 1);
+    }
   };
+
+  const handleAltChange = (index: number, value: string) => {
+    setAltTexts((prev) => prev.map((item, i) => (i === index ? value : item)));
+  };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +65,7 @@ export default function ComposerModal({
     setError(null);
 
     try {
-      const newPost = await createDitsPost(session, text, files);
+       const newPost = await createDitsPost(session, text, files, altTexts);
       onPostCreated(newPost);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('composer.publishError'));
@@ -89,22 +104,66 @@ export default function ComposerModal({
           className={styles.textarea}
         />
 
-        {previews.length > 0 && (
-          <div className={styles.previewGrid}>
-            {previews.map((src, idx) => (
-              <div key={idx} className={styles.previewItem}>
-                <img src={src} alt={t('composer.uploadPreviewAlt')} className={styles.previewImg} />
-                <button
-                  type="button"
-                  onClick={() => removeImage(idx)}
-                  className={styles.removeImgBtn}
-                  aria-label={t('composer.removeImage')}
-                >
-                  <Trash2 size={14} />
-                </button>
+{previews.length > 0 && (
+          <>
+            <div className={styles.previewGrid}>
+              {previews.map((src, idx) => {
+                const hasAlt = Boolean(altTexts[idx]?.trim());
+                return (
+                  <div key={idx} className={styles.previewItem}>
+                    <img src={src} alt={altTexts[idx] || t('composer.uploadPreviewAlt')} className={styles.previewImg} />
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveAltIndex(activeAltIndex === idx ? null : idx)}
+                      className={`${styles.altTagBtn} ${hasAlt ? styles.altTagBtnActive : ''}`}
+                      aria-label={t('composer.editAlt')}
+                    >
+                      {hasAlt ? '✓ ALT' : '+ ALT'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => removeImage(idx)}
+                      className={styles.removeImgBtn}
+                      aria-label={t('composer.removeImage')}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            {activeAltIndex !== null && previews[activeAltIndex] && (
+              <div className={styles.altEditorBox}>
+                <div className={styles.altEditorHeader}>
+                  <span>
+                    {t('composer.altEditorTitle', {
+                      current: activeAltIndex + 1,
+                      total: previews.length,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveAltIndex(null)}
+                    className={styles.altDoneBtn}
+                  >
+                    {t('common.done')}
+                  </button>
+                </div>
+                <textarea
+                  rows={2}
+                  maxLength={1000}
+                  value={altTexts[activeAltIndex] || ''}
+                  onChange={(e) => handleAltChange(activeAltIndex, e.target.value)}
+                  placeholder={t('composer.altPlaceholder')}
+                  className={styles.altTextarea}
+                  autoFocus
+                />
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
 
         {error && <p className={styles.error}>{error}</p>}

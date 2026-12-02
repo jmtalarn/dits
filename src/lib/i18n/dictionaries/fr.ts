@@ -14,6 +14,8 @@ export const fr: Dictionary = {
     comments: 'Commentaires',
     repost: 'Republier',
     sharePost: 'Partager la publication',
+    reply: 'Répondre',
+    done: 'Terminé',
   },
   authorProfile: {
     signInToFollow: 'Connectez-vous pour suivre des créateurs',
@@ -42,6 +44,9 @@ export const fr: Dictionary = {
     placeholder: 'Écrire une réponse...',
     sendError: "Impossible d'envoyer la réponse",
     signInToReply: 'Connectez-vous pour répondre à cette publication',
+    viewMoreReplies: 'Afficher {{count}} autres réponses',
+    replyingTo: 'En réponse à @{{handle}}',
+    replyPlaceholder: 'Répondre à @{{handle}}...',
   },
   composer: {
     posting: 'Publication...',
@@ -51,6 +56,9 @@ export const fr: Dictionary = {
     removeImage: "Supprimer l'image",
     publishError: 'Erreur lors de la publication',
     addPhotos: 'Ajouter des photos ({{count}}/{{max}})',
+    editAlt: 'Ajouter ou modifier le texte ALT',
+    altEditorTitle: 'Image {{current}} sur {{total}} — texte ALT',
+    altPlaceholder: 'Décrivez cette image pour les personnes malvoyantes...',
   },
   feed: {
     loadError: 'Erreur lors du chargement du fil',
@@ -174,6 +182,9 @@ export const fr: Dictionary = {
     part: 'Partie {{n}}',
     quotedMediaAlt: 'Média cité',
     contextMediaAlt: 'Média contextuel',
+    threadRoot: 'Publication originale',
+    viewAltText: 'Afficher la description de l\'image',
+    altDescriptionTitle: 'Description ALT',
   },
   videoPlayer: {
     tapForSound: '🔇 Appuyez pour le son',

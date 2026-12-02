@@ -14,6 +14,8 @@ export const ko: Dictionary = {
     comments: '댓글',
     repost: '리포스트',
     sharePost: '게시물 공유',
+    reply: '답글',
+    done: '완료',
   },
   authorProfile: {
     signInToFollow: '크리에이터를 팔로우하려면 로그인하세요',
@@ -42,6 +44,9 @@ export const ko: Dictionary = {
     placeholder: '답글 작성...',
     sendError: '답글을 보낼 수 없습니다',
     signInToReply: '이 게시물에 답글을 달려면 로그인하세요',
+    viewMoreReplies: 'View {{count}} 개의 답글 더 보기',
+    replyingTo: '@{{handle}}님에게 답글 보내는 중',
+    replyPlaceholder: '@{{handle}}님에게 답글...',
   },
   composer: {
     posting: '게시 중...',
@@ -51,6 +56,9 @@ export const ko: Dictionary = {
     removeImage: '이미지 제거',
     publishError: '게시물 발행 중 오류 발생',
     addPhotos: '사진 추가 ({{count}}/{{max}})',
+    editAlt: 'ALT 텍스트 추가 또는 편집',
+    altEditorTitle: '이미지 {{current}} / {{total}} — ALT 텍스트',
+    altPlaceholder: '시각 장애가 있는 사람들을 위해 이 이미지를 설명하세요...',
   },
   feed: {
     loadError: '피드를 불러오는 중 오류 발생',
@@ -174,6 +182,9 @@ export const ko: Dictionary = {
     part: '파트 {{n}}',
     quotedMediaAlt: '인용된 미디어',
     contextMediaAlt: '컨텍스트 미디어',
+    threadRoot: '원본 게시물',
+    viewAltText: '이미지 설명 보기',
+    altDescriptionTitle: 'ALT 설명',
   },
   videoPlayer: {
     tapForSound: '🔇 소리 켜려면 탭하세요',
