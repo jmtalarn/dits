@@ -59,6 +59,8 @@ export const ru: Dictionary = {
     editAlt: 'Добавить или отредактировать ALT-текст',
     altEditorTitle: 'Изображение {{current}} из {{total}} — ALT-текст',
     altPlaceholder: 'Опишите это изображение для людей с нарушениями зрения...',
+    loadingLinkPreview: 'Загрузка предпросмотра ссылки...',
+    removeLinkPreview: 'Удалить предпросмотр ссылки',
   },
   feed: {
     loadError: 'Ошибка загрузки ленты',

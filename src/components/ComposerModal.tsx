@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useRef } from 'react';
-import { X, ImagePlus, Trash2 } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { X, ImagePlus, Trash2, Link2 } from 'lucide-react';
 import { AtpSessionData } from '@atproto/api';
-import { createDitsPost, DitsPost } from '@/lib/bsky';
+import { createDitsPost, DitsPost, ComposerLinkPreview } from '@/lib/bsky';
+
 import styles from './ComposerModal.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
@@ -27,10 +28,53 @@ export default function ComposerModal({
   // 1. Add altTexts & activeAltIndex state right below `previews`:
   const [altTexts, setAltTexts] = useState<string[]>([]);
   const [activeAltIndex, setActiveAltIndex] = useState<number | null>(null);
+  const [linkPreview, setLinkPreview] = useState<ComposerLinkPreview | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [dismissedUrl, setDismissedUrl] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    // Bluesky posts cannot combine uploaded photos and an external link card
+    if (files.length > 0) {
+      setLinkPreview(null);
+      return;
+    }
+
+    const match = text.match(/https?:\/\/[^\s)]+/i);
+    const detectedUrl = match?.[0] || null;
+
+    if (!detectedUrl) {
+      setLinkPreview(null);
+      setDismissedUrl(null);
+      return;
+    }
+
+    if (detectedUrl === dismissedUrl || detectedUrl === linkPreview?.uri) {
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setLoadingPreview(true);
+      try {
+        const res = await fetch(`/api/link-preview?url=${encodeURIComponent(detectedUrl)}`);
+        if (!res.ok) {
+          setLinkPreview(null);
+          return;
+        }
+        const data = (await res.json()) as ComposerLinkPreview;
+        setLinkPreview(data);
+      } catch {
+        setLinkPreview(null);
+      } finally {
+        setLoadingPreview(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [text, files.length, dismissedUrl, linkPreview?.uri]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
     if (selected.length === 0) return;
 
@@ -65,7 +109,8 @@ const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setError(null);
 
     try {
-       const newPost = await createDitsPost(session, text, files, altTexts);
+      const newPost = await createDitsPost(session, text, files, altTexts, linkPreview);
+
       onPostCreated(newPost);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('composer.publishError'));
@@ -104,7 +149,7 @@ const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
           className={styles.textarea}
         />
 
-{previews.length > 0 && (
+        {previews.length > 0 && (
           <>
             <div className={styles.previewGrid}>
               {previews.map((src, idx) => {
@@ -165,7 +210,44 @@ const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             )}
           </>
         )}
+{files.length === 0 && loadingPreview && (
+          <div className={styles.linkLoadingBox}>
+            <Link2 size={14} />
+            <span>{t('composer.loadingLinkPreview')}</span>
+          </div>
+        )}
 
+        {files.length === 0 && linkPreview && !loadingPreview && (
+          <div className={styles.linkPreviewCard}>
+            {linkPreview.thumb && (
+              <img
+                src={linkPreview.thumb}
+                alt={linkPreview.title}
+                className={styles.linkPreviewThumb}
+              />
+            )}
+            <div className={styles.linkPreviewBody}>
+              <span className={styles.linkPreviewDomain}>
+                {new URL(linkPreview.uri).hostname.replace(/^www\./, '')}
+              </span>
+              <strong className={styles.linkPreviewTitle}>{linkPreview.title}</strong>
+              {linkPreview.description && (
+                <p className={styles.linkPreviewDesc}>{linkPreview.description}</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setDismissedUrl(linkPreview.uri);
+                setLinkPreview(null);
+              }}
+              className={styles.removeLinkBtn}
+              aria-label={t('composer.removeLinkPreview')}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
         {error && <p className={styles.error}>{error}</p>}
 
         <div className={styles.footer}>

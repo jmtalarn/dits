@@ -59,6 +59,8 @@ export const ja: Dictionary = {
     editAlt: 'ALT テキストを追加または編集',
     altEditorTitle: '画像 {{current}} / {{total}} — ALT テキスト',
     altPlaceholder: '視覚障害のある方のためにこの画像を説明してください...',
+    loadingLinkPreview: 'リンクプレビューを読み込み中...',
+    removeLinkPreview: 'リンクプレビューを削除',
   },
   feed: {
     loadError: 'フィードの読み込みエラー',

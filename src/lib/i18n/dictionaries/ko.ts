@@ -59,6 +59,8 @@ export const ko: Dictionary = {
     editAlt: 'ALT 텍스트 추가 또는 편집',
     altEditorTitle: '이미지 {{current}} / {{total}} — ALT 텍스트',
     altPlaceholder: '시각 장애가 있는 사람들을 위해 이 이미지를 설명하세요...',
+    loadingLinkPreview: '링크 미리보기 로드 중...',
+    removeLinkPreview: '링크 미리보기 제거',
   },
   feed: {
     loadError: '피드를 불러오는 중 오류 발생',

@@ -60,6 +60,8 @@ export const pt: Dictionary = {
     editAlt: 'Adicionar ou editar texto ALT',
     altEditorTitle: 'Imagem {{current}} de {{total}} — texto ALT',
     altPlaceholder: 'Descreva esta imagem para pessoas com deficiência visual...',
+    loadingLinkPreview: 'Carregando visualização do link...',
+    removeLinkPreview: 'Remover visualização do link',
   },
   feed: {
     loadError: 'Erro ao carregar o feed',

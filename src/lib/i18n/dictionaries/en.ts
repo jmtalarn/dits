@@ -58,6 +58,8 @@ export const en = {
     editAlt: 'Add or edit ALT text',
     altEditorTitle: 'Image {{current}} of {{total}} — ALT text',
     altPlaceholder: 'Describe this image for people with visual impairments...',
+    loadingLinkPreview: 'Loading link preview...',
+    removeLinkPreview: 'Remove link preview',
   },
   feed: {
     loadError: 'Error loading feed',
@@ -149,7 +151,7 @@ export const en = {
     linkCopied: 'Link copied',
     copiedTitle: 'Copied!',
     shareOrCopyTitle: 'Share or copy link',
-    
+
     bookmark: 'Bookmark post',
     removeBookmark: 'Remove bookmark',
     bookmarked: 'Saved to bookmarks',
@@ -183,7 +185,7 @@ export const en = {
     quotedMediaAlt: 'Quoted media',
     contextMediaAlt: 'Context media',
     threadRoot: 'Original post',
-     viewAltText: 'View image description',
+    viewAltText: 'View image description',
     altDescriptionTitle: 'ALT Description',
   },
   videoPlayer: {

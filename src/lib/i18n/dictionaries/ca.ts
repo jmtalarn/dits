@@ -60,6 +60,8 @@ export const ca: Dictionary = {
     editAlt: 'Afegeix o edita el text ALT',
     altEditorTitle: 'Imatge {{current}} de {{total}} — text ALT',
     altPlaceholder: 'Descriu aquesta imatge per a persones amb discapacitats visuals...',
+    loadingLinkPreview: 'Carregant previsualització d\'enllaç...',
+    removeLinkPreview: 'Elimina la previsualització de l\'enllaç',
   },
   feed: {
     loadError: 'Error en carregar el canal',

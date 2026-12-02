@@ -1,6 +1,6 @@
 import { Agent, AppBskyFeedDefs, AppBskyRichtextFacet, AtpSessionData, RichText } from '@atproto/api';
 import { authorizedFetch, BSKY_PDS_HOST, BSKY_PUBLIC_API } from './auth';
-import { DitsComment, DitsPost, DitsSlideItem } from './types';
+import { ComposerLinkPreview, DitsComment, DitsPost, DitsSlideItem, DitsExternalLink } from './types';
 
 interface ThreadReplyNode {
   post?: AppBskyFeedDefs.PostView;
@@ -132,8 +132,10 @@ export async function createDitsPost(
   session: AtpSessionData,
   text: string,
   imageFiles: File[] = [],
-  altTexts: string[] = []
+  altTexts: string[] = [],
+  externalLink?: ComposerLinkPreview | null
 ): Promise<DitsPost> {
+
   const uploadedImages: { alt: string; image: unknown }[] = [];
   const localPreviews: { fullsize: string; alt: string }[] = [];
 
@@ -166,8 +168,45 @@ export async function createDitsPost(
     createdAt: new Date().toISOString(),
   };
 
-  if (uploadedImages.length > 0) {
+if (uploadedImages.length > 0) {
     record.embed = { $type: 'app.bsky.embed.images', images: uploadedImages };
+  } else if (externalLink) {
+    let thumbBlob: unknown = undefined;
+
+    if (externalLink.thumb) {
+      try {
+        const imgRes = await fetch(externalLink.thumb);
+        if (imgRes.ok) {
+          const imgBlob = await imgRes.blob();
+          if (imgBlob.size > 0 && imgBlob.size <= 950_000) {
+            const uploadThumbRes = await authorizedFetch(
+              `${BSKY_PDS_HOST}/xrpc/com.atproto.repo.uploadBlob`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': imgBlob.type || 'image/jpeg' },
+                body: imgBlob,
+              },
+              session
+            );
+            if (uploadThumbRes.ok) {
+              const uploadThumbData = await uploadThumbRes.json();
+              thumbBlob = uploadThumbData.blob;
+            }
+          }
+        }
+      } catch {
+        // Proceed without thumbnail if remote image blocks hotlinking/CORS
+      }
+    }   
+    record.embed = {
+      $type: 'app.bsky.embed.external',
+      external: {
+        uri: externalLink.uri,
+        title: externalLink.title || externalLink.uri,
+        description: externalLink.description || '',
+        ...(thumbBlob ? { thumb: thumbBlob } : {}),
+      },
+    };
   }
 
   const res = await authorizedFetch(
@@ -188,6 +227,23 @@ export async function createDitsPost(
       ? localPreviews.map((img) => ({ type: 'image', image: img }))
       : [{ type: 'text', text: rt.text, facets: rt.facets }];
 
+     let formattedExternalLink: DitsExternalLink | undefined = undefined;
+  if (uploadedImages.length === 0 && externalLink) {
+    let domain = '';
+    try {
+      domain = new URL(externalLink.uri).hostname.replace(/^www\./, '');
+    } catch {
+      domain = externalLink.uri;
+    }
+    formattedExternalLink = {
+      uri: externalLink.uri,
+      title: externalLink.title,
+      description: externalLink.description,
+      thumb: externalLink.thumb,
+      domain,
+    };
+  }   
+  
   return {
     uri: created.uri,
     cid: created.cid,
@@ -199,6 +255,7 @@ export async function createDitsPost(
     replyCount: 0,
     repostCount: 0,
     slides,
+    ...(formattedExternalLink ? { externalLink: formattedExternalLink } : {}),
   };
 }
 

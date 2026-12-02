@@ -59,6 +59,8 @@ export const de: Dictionary = {
     editAlt: 'ALT-Text hinzufügen oder bearbeiten',
     altEditorTitle: 'Bild {{current}} von {{total}} — ALT-Text',
     altPlaceholder: 'Beschreibe dieses Bild für Menschen mit Sehbehinderungen...',
+    loadingLinkPreview: 'Link-Vorschau wird geladen...',
+    removeLinkPreview: 'Link-Vorschau entfernen',
   },
   feed: {
     loadError: 'Fehler beim Laden des Feeds',

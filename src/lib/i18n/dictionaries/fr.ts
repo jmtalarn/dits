@@ -59,6 +59,8 @@ export const fr: Dictionary = {
     editAlt: 'Ajouter ou modifier le texte ALT',
     altEditorTitle: 'Image {{current}} sur {{total}} — texte ALT',
     altPlaceholder: 'Décrivez cette image pour les personnes malvoyantes...',
+    loadingLinkPreview: 'Chargement de l\'aperçu du lien...',
+    removeLinkPreview: 'Supprimer l\'aperçu du lien',
   },
   feed: {
     loadError: 'Erreur lors du chargement du fil',

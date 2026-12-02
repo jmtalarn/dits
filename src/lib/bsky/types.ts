@@ -149,3 +149,9 @@ export interface GetBookmarksResponse {
   bookmarks: BookmarkItemResponse[];
   cursor?: string;
 }
+export interface ComposerLinkPreview {
+  uri: string;
+  title: string;
+  description: string;
+  thumb?: string;
+}
