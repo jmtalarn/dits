@@ -332,3 +332,50 @@ export function getBlueskyPostUrl(authorHandle: string, postUri: string): string
   const rkey = postUri.split('/').pop() || '';
   return `https://bsky.app{authorHandle}/post/${rkey}`;
 }
+
+export async function getConversationParentSlides(postUri: string): Promise<DitsSlideItem[]> {
+    const url = new URL(ENDPOINT_POST_THREAD, BSKY_PUBLIC_API);
+    url.searchParams.set('uri', postUri);
+    url.searchParams.set('depth', '0');
+    url.searchParams.set('parentHeight', '15');
+
+    const res = await authorizedFetch(url.toString(), { headers: { Accept: 'application/json' } }, null);
+    if (!res.ok) return [];
+
+    const data = await res.json();
+    const ancestors: AppBskyFeedDefs.PostView[] = [];
+    let currentParent = data.thread?.parent;
+
+    // Walk up the parent chain: immediate parent -> ... -> conversation root
+    while (currentParent?.post) {
+        ancestors.push(currentParent.post as AppBskyFeedDefs.PostView);
+        currentParent = currentParent.parent;
+    }
+
+    if (ancestors.length === 0) return [];
+
+    // Reverse so Slide 1 of context is the Root Post, followed by each turn in order
+    ancestors.reverse();
+
+    return ancestors.map((parentPost) => {
+        const record = parentPost.record as { text?: string; facets?: AppBskyRichtextFacet.Main[] };
+        const media = extractThreadPostMedia(parentPost.embed);
+
+        return {
+            type: 'quote',
+            quote: {
+                uri: parentPost.uri,
+                cid: parentPost.cid,
+                authorName: parentPost.author.displayName || parentPost.author.handle,
+                authorHandle: parentPost.author.handle,
+                authorAvatar: parentPost.author.avatar,
+                text: record.text || '',
+                facets: record.facets,
+                image: media.image,
+                video: media.video,
+                externalLink: media.externalLink,
+                isReplyContext: true,
+            },
+        };
+    });
+}

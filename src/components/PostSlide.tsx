@@ -5,6 +5,7 @@ import {
     getBlueskyPostUrl,
     DitsSlideItem,
     getQuotedThreadSlides,
+        getConversationParentSlides,
     toggleReaction,
     toggleBookmark,
     getSavedSession,
@@ -66,15 +67,27 @@ export default function PostSlide({ post }: { post: DitsPost }) {
 
     // 2. Fetch quoted thread when swiping into a quoted post
     useEffect(() => {
-        if (activeSlide === 1 && post.quotePreview?.uri && !post.quotePreview.isReplyContext && !threadLoaded) {
+        if (activeSlide !== 1 || !post.quotePreview?.uri || threadLoaded) return;
+
+        // Case A: Multi-turn reply conversation -> fetch full ancestor chain (Root -> Parent)
+        if (post.quotePreview.isReplyContext) {
             setThreadLoaded(true);
-            getQuotedThreadSlides(post.quotePreview.uri).then((threadSlides) => {
-                if (threadSlides.length > 1) {
-                    setSlides((prev) => (prev.at(0) ? [prev.at(0)!, ...threadSlides] : prev));
+            getConversationParentSlides(post.uri).then((ancestorSlides) => {
+                if (ancestorSlides.length > 1) {
+                    setSlides((prev) => (prev.at(0) ? [prev.at(0)!, ...ancestorSlides] : prev));
                 }
             });
+            return;
         }
-    }, [activeSlide, post.quotePreview?.uri, post.quotePreview?.isReplyContext, threadLoaded]);
+
+        // Case B: Quoted post -> fetch quoted author's self-thread
+        setThreadLoaded(true);
+        getQuotedThreadSlides(post.quotePreview.uri).then((threadSlides) => {
+            if (threadSlides.length > 1) {
+                setSlides((prev) => (prev.at(0) ? [prev.at(0)!, ...threadSlides] : prev));
+            }
+        });
+    }, [activeSlide, post.uri, post.quotePreview?.uri, post.quotePreview?.isReplyContext, threadLoaded]);
 
     useEffect(() => {
         if (slides.length <= 1) return;

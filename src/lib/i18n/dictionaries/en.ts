@@ -174,6 +174,7 @@ export const en = {
     part: 'Part {{n}}',
     quotedMediaAlt: 'Quoted media',
     contextMediaAlt: 'Context media',
+    threadRoot: 'Original post'
   },
   videoPlayer: {
     tapForSound: '🔇 Tap for sound',

@@ -200,21 +200,32 @@ export default function SlideCard({ slide, index, post, onGoToQuote }: SlideCard
                 {slide.type === 'quote' && slide.quote && (
                     <>
                         <div className={styles.quotedByHeader}>
-                            {post.author.avatar && (
-                                <img src={post.author.avatar} alt={post.author.handle} className={styles.quotedByAvatar} />
+                            {(slide.quote.isReplyContext ? slide.quote.authorAvatar : post.author.avatar) && (
+                                <img
+                                    src={slide.quote.isReplyContext ? slide.quote.authorAvatar : post.author.avatar}
+                                    alt={slide.quote.isReplyContext ? slide.quote.authorHandle : post.author.handle}
+                                    className={styles.quotedByAvatar}
+                                />
                             )}
                             <span>
-                                {slide.quote.authorHandle === post.author.handle
-                                    ? `${t('slideCard.threadBy')} `
-                                    : post.quotePreview?.isReplyContext
-                                        ? `${t('slideCard.inReplyTo')} `
-                                        : `${t('slideCard.quotedBy')} `}
-                                <strong>@{post.author.handle}</strong>
-                                {index > 0 && slide.quote.authorHandle === post.author.handle
-                                    ? ` · ${t('slideCard.part', { n: index + 1 })}`
-                                    : index > 1
-                                    ? ` · ${t('slideCard.part', { n: index })}`
-                                    : ''}
+                                {slide.quote.isReplyContext ? (
+                                    <>
+                                        <strong>@{slide.quote.authorHandle}</strong>
+                                        {` · ${index === 1 ? t('slideCard.threadRoot') : t('slideCard.part', { n: index })}`}
+                                    </>
+                                ) : slide.quote.authorHandle === post.author.handle ? (
+                                    <>
+                                        {`${t('slideCard.threadBy')} `}
+                                        <strong>@{post.author.handle}</strong>
+                                        {index > 0 ? ` · ${t('slideCard.part', { n: index + 1 })}` : ''}
+                                    </>
+                                ) : (
+                                    <>
+                                        {`${t('slideCard.quotedBy')} `}
+                                        <strong>@{post.author.handle}</strong>
+                                        {index > 1 ? ` · ${t('slideCard.part', { n: index })}` : ''}
+                                    </>
+                                )}
                             </span>
                         </div>
 

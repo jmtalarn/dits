@@ -400,7 +400,7 @@ function extractContextSlide(
     }
   }
 
-  // Only treat as "Replying to @user" if replying to SOMEONE ELSE (not a self-thread)
+  // Case A: Direct reply to another user
   if (
     item.reply &&
     AppBskyFeedDefs.isPostView(item.reply.parent) &&
@@ -409,9 +409,17 @@ function extractContextSlide(
     return buildContextFromRecord(item.reply.parent, true);
   }
 
+  // Case B: Self-thread continuation inside another user's conversation
+  if (
+    item.reply &&
+    AppBskyFeedDefs.isPostView(item.reply.root) &&
+    item.reply.root.author.did !== item.post.author.did
+  ) {
+    return buildContextFromRecord(item.reply.root, true);
+  }
+
   return null;
 }
-
 
 export function parseFeedItems(
   feed: AppBskyFeedDefs.FeedViewPost[],
@@ -502,7 +510,7 @@ export function parseFeedItems(
       continue;
     }
     const slides = extractPrimarySlides(rootPost);
-    const context = rootPost.uri === item.post.uri ? extractContextSlide(item) : null;
+    const context = extractContextSlide(item); // Previously: rootPost.uri === item.post.uri ? extractContextSlide(item) : null;
 
     if (context) slides.push(context.slide);
     if (slides.length === 0) continue;
