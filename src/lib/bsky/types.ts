@@ -86,6 +86,7 @@ export interface DitsComment {
   facets?: AppBskyRichtextFacet.Main[];
   indexedAt: string;
   likeCount: number;
+  replies?: DitsComment[]; // <-- Nested sub-replies
 }
 
 export interface DitsProfile {

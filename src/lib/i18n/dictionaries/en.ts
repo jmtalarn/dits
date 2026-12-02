@@ -13,6 +13,7 @@ export const en = {
     comments: 'Comments',
     repost: 'Repost',
     sharePost: 'Share post',
+    reply: 'Reply',
   },
   authorProfile: {
     signInToFollow: 'Sign in to follow creators',
@@ -41,6 +42,9 @@ export const en = {
     placeholder: 'Write a reply...',
     sendError: 'Could not send reply',
     signInToReply: 'Sign in to reply to this post',
+    viewMoreReplies: 'View {{count}} more replies',
+    replyingTo: 'Replying to @{{handle}}',
+    replyPlaceholder: 'Reply to @{{handle}}...',
   },
   composer: {
     posting: 'Posting...',

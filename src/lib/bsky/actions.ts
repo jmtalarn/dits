@@ -1,22 +1,21 @@
-import { Agent, AppBskyRichtextFacet, AtpSessionData, RichText } from '@atproto/api';
+import { Agent, AppBskyFeedDefs, AppBskyRichtextFacet, AtpSessionData, RichText } from '@atproto/api';
 import { authorizedFetch, BSKY_PDS_HOST, BSKY_PUBLIC_API } from './auth';
 import { DitsComment, DitsPost, DitsSlideItem } from './types';
 
-export async function getPostComments(postUri: string): Promise<DitsComment[]> {
-  const url = new URL('/xrpc/app.bsky.feed.getPostThread', BSKY_PUBLIC_API);
-  url.searchParams.set('uri', postUri);
-  url.searchParams.set('depth', '2');
-  url.searchParams.set('parentHeight', '0');
+interface ThreadReplyNode {
+  post?: AppBskyFeedDefs.PostView;
+  replies?: ThreadReplyNode[];
+}
 
-  const res = await authorizedFetch(url.toString(), { headers: { Accept: 'application/json' } }, null);
-  if (!res.ok) return [];
+function mapThreadReplies(nodes?: ThreadReplyNode[]): DitsComment[] {
+  if (!nodes || nodes.length === 0) return [];
 
-  const data = await res.json();
   const comments: DitsComment[] = [];
 
-  for (const item of data.thread?.replies || []) {
+  for (const item of nodes) {
     const p = item.post;
     if (!p) continue;
+
     const record = p.record as { text?: string; facets?: AppBskyRichtextFacet.Main[] };
     comments.push({
       uri: p.uri,
@@ -28,16 +27,31 @@ export async function getPostComments(postUri: string): Promise<DitsComment[]> {
       facets: record.facets,
       indexedAt: p.indexedAt,
       likeCount: p.likeCount || 0,
+      replies: mapThreadReplies(item.replies),
     });
   }
 
   return comments;
 }
 
+export async function getPostComments(postUri: string): Promise<DitsComment[]> {
+  const url = new URL('/xrpc/app.bsky.feed.getPostThread', BSKY_PUBLIC_API);
+  url.searchParams.set('uri', postUri);
+  url.searchParams.set('depth', '6');
+  url.searchParams.set('parentHeight', '0');
+
+  const res = await authorizedFetch(url.toString(), { headers: { Accept: 'application/json' } }, null);
+  if (!res.ok) return [];
+
+  const data = await res.json();
+  return mapThreadReplies(data.thread?.replies);
+}
+
 export async function postComment(
   session: AtpSessionData,
   rootPost: { uri: string; cid: string },
-  text: string
+  text: string,
+  parent?: { uri: string; cid: string } // <-- Optional parent comment
 ) {
   const rt = new RichText({ text: text.trim() });
   await rt.detectFacets(new Agent(BSKY_PUBLIC_API));
@@ -57,7 +71,7 @@ export async function postComment(
           createdAt: new Date().toISOString(),
           reply: {
             root: { uri: rootPost.uri, cid: rootPost.cid },
-            parent: { uri: rootPost.uri, cid: rootPost.cid },
+            parent: parent ? { uri: parent.uri, cid: parent.cid } : { uri: rootPost.uri, cid: rootPost.cid },
           },
         },
       }),
