@@ -67,6 +67,12 @@ export const es: Dictionary = {
     noGifsFound: 'No se encontraron GIFs',
     addGif: 'GIF',
     removeGif: 'Quitar GIF',
+    draftRestored: 'Borrador restaurado',
+    discardDraft: 'Descartar',
+    addVideo: 'Vídeo',
+    removeVideo: 'Quitar vídeo',
+    uploadingVideo: 'Cargando vídeo...',
+    processingVideo: 'Procesando vídeo...',
   },
   feed: {
     loadError: 'Error al cargar el feed',

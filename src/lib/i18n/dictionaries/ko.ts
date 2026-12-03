@@ -66,6 +66,12 @@ export const ko: Dictionary = {
     noGifsFound: '찾은 GIF가 없습니다',
     addGif: 'GIF',
     removeGif: 'GIF 제거',
+    draftRestored: '초안이 복원되었습니다',
+    discardDraft: '버리기',
+    addVideo: '동영상',
+    removeVideo: '동영상 제거',
+    uploadingVideo: '동영상 업로드 중...',
+    processingVideo: '동영상 처리 중...',
   },
   feed: {
     loadError: '피드를 불러오는 중 오류 발생',

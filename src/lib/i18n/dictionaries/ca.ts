@@ -67,6 +67,12 @@ export const ca: Dictionary = {
     noGifsFound: 'No s\'han trobat GIFs',
     addGif: 'GIF',
     removeGif: 'Elimina el GIF',
+    draftRestored: 'Esborrany restaurat',
+    discardDraft: 'Descartar',
+    addVideo: 'Vídeo',
+    removeVideo: 'Elimina el vídeo',
+    uploadingVideo: 'Pujant vídeo...',
+    processingVideo: 'Processant vídeo...',
   },
   feed: {
     loadError: 'Error en carregar el canal',

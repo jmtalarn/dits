@@ -66,6 +66,12 @@ export const ja: Dictionary = {
     noGifsFound: 'GIFが見つかりません',
     addGif: 'GIF',
     removeGif: 'GIFを削除',
+    draftRestored: '下書きが復元されました',
+    discardDraft: '破棄',
+    addVideo: 'ビデオ',
+    removeVideo: 'ビデオを削除',
+    uploadingVideo: 'ビデオをアップロード中...',
+    processingVideo: 'ビデオを処理中...',
   },
   feed: {
     loadError: 'フィードの読み込みエラー',

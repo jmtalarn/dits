@@ -66,6 +66,12 @@ export const ru: Dictionary = {
     noGifsFound: 'GIF не найдены',
     addGif: 'GIF',
     removeGif: 'Удалить GIF',
+    draftRestored: 'Черновик восстановлен',
+    discardDraft: 'Отклонить',
+    addVideo: 'Видео',
+    removeVideo: 'Удалить видео',
+    uploadingVideo: 'Загрузка видео...',
+    processingVideo: 'Обработка видео...',
   },
   feed: {
     loadError: 'Ошибка загрузки ленты',

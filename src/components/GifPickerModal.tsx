@@ -2,13 +2,66 @@
 
 import { useState, useEffect } from 'react';
 import { X, Search } from 'lucide-react';
-import { DitsGifItem } from '@/lib/bsky/types';
+import { DitsGifItem } from '@/lib/bsky';
 import styles from './GifPickerModal.module.css';
 import { useI18n } from '@/lib/i18n/I18nProvider';
 
 interface GifPickerModalProps {
   onSelect: (gif: DitsGifItem) => void;
   onClose: () => void;
+}
+
+async function fetchClientGifs(query: string): Promise<DitsGifItem[]> {
+  const q = query.trim();
+  const tenorKey = process.env.NEXT_PUBLIC_TENOR_API_KEY;
+  const giphyKey = process.env.NEXT_PUBLIC_GIPHY_API_KEY;
+
+  if (tenorKey) {
+    const endpoint = q
+      ? `https://googleapis.com{encodeURIComponent(q)}&key=${tenorKey}&client_key=dits_bsky&limit=24&media_filter=gif,tinygif,jpg`
+      : `https://googleapis.com{tenorKey}&client_key=dits_bsky&limit=24&media_filter=gif,tinygif,jpg`;
+
+    const res = await fetch(endpoint);
+    if (!res.ok) return [];
+    const data = await res.json();
+
+    return (data.results || []).map((item: any) => {
+      const gif = item.media_formats?.gif;
+      const tiny = item.media_formats?.tinygif || gif;
+      const jpg = item.media_formats?.jpg || tiny;
+      return {
+        id: item.id,
+        title: item.content_description || item.title || 'GIF',
+        previewUrl: tiny?.url || '',
+        fullGifUrl: gif?.url || '',
+        thumbUrl: jpg?.url || '',
+        width: gif?.dims?.[0] || 320,
+        height: gif?.dims?.[1] || 240,
+      };
+    });
+  }
+
+  if (giphyKey) {
+    const endpoint = q
+      ? `https://giphy.com{giphyKey}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
+      : `https://giphy.com{giphyKey}&limit=24&rating=pg-13`;
+
+    const res = await fetch(endpoint);
+    if (!res.ok) return [];
+    const data = await res.json();
+
+    return (data.data || []).map((item: any) => ({
+      id: item.id,
+      title: item.title || 'GIF',
+      previewUrl: item.images?.fixed_width?.url || item.images?.original?.url || '',
+      fullGifUrl: item.images?.original?.url || '',
+      thumbUrl: item.images?.original_still?.url || '',
+      width: Number(item.images?.original?.width) || 320,
+      height: Number(item.images?.original?.height) || 240,
+    }));
+  }
+
+  return [];
 }
 
 export default function GifPickerModal({ onSelect, onClose }: GifPickerModalProps) {
@@ -18,20 +71,23 @@ export default function GifPickerModal({ onSelect, onClose }: GifPickerModalProp
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/gifs?q=${encodeURIComponent(query)}`);
-        const data = await res.json();
-        setGifs(data.results || []);
+        const items = await fetchClientGifs(query);
+        if (!cancelled) setGifs(items);
       } catch {
-        setGifs([]);
+        if (!cancelled) setGifs([]);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }, 350);
 
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [query]);
 
   return (

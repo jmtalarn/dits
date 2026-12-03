@@ -109,13 +109,26 @@ export default function ComposerModal({
     const timer = setTimeout(async () => {
       setLoadingPreview(true);
       try {
-        const res = await fetch(`/api/link-preview?url=${encodeURIComponent(detectedUrl)}`);
+        const res = await fetch(
+          `https://bsky.app{encodeURIComponent(detectedUrl)}`
+        );
         if (!res.ok) {
           setLinkPreview(null);
           return;
         }
-        const data = (await res.json()) as ComposerLinkPreview;
-        setLinkPreview(data);
+        const data = (await res.json())  as {
+          url?: string;
+          title?: string;
+          description?: string;
+          image?: string;
+          error?: string;
+        };
+        if (data.error || (!data.title && !data.description && !data.image)) {
+          setLinkPreview(null);
+          return;
+        }
+
+        setLinkPreview(data as ComposerLinkPreview);
       } catch {
         setLinkPreview(null);
       } finally {
