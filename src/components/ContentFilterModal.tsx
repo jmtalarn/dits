@@ -163,227 +163,231 @@ export default function ContentFilterModal({ session, onClose }: ContentFilterMo
         </p>
 
         <div className={styles.list}>
-
-          {NSFW_LABEL_OPTIONS.map((item) => {
-            const isHidden = config[item.id];
-            return (
-              <div key={item.id} className={styles.row}>
-                <div className={styles.rowMeta}>
-                  <span className={styles.rowTitle}>{item.label}</span>
-                  <span className={styles.rowDesc}>{item.description}</span>
+          <div className={styles.sectionCard}>
+            {NSFW_LABEL_OPTIONS.map((item) => {
+              const isHidden = config[item.id];
+              return (
+                <div key={item.id} className={styles.row}>
+                  <div className={styles.rowMeta}>
+                    <span className={styles.rowTitle}>{item.label}</span>
+                    <span className={styles.rowDesc}>{item.description}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggle(item.id)}
+                    className={isHidden ? styles.toggleBtn : styles.toggleBtnOff}
+                  >
+                    {isHidden ? t('contentFilter.hidden') : t('contentFilter.shown')}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleToggle(item.id)}
-                  className={isHidden ? styles.toggleBtn : styles.toggleBtnOff}
-                >
-                  {isHidden ? t('contentFilter.hidden') : t('contentFilter.shown')}
-                </button>
-              </div>
-            );
-          })}
+              );
+            })}
 
-          <div className={styles.row}>
-            <div className={styles.rowMeta}>
-              <span className={styles.rowTitle}>{t('contentFilter.repostsTitle')}</span>
-              <span className={styles.rowDesc}>
-                {t('contentFilter.repostsDesc')}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleToggleReposts}
-              className={hideReposts ? styles.toggleBtn : styles.toggleBtnOff}
-            >
-              {hideReposts ? t('contentFilter.hidden') : t('contentFilter.shown')}
-            </button>
-          </div>
-
-          {/* Muted Words & Phrases Section */}
-          <div className={styles.mutedSection}>
-            <div className={styles.rowMeta}>
-              <span className={styles.rowTitle}>{t('contentFilter.mutedTitle')}</span>
-              <span className={styles.rowDesc}>
-                {t('contentFilter.mutedDesc')}
-              </span>
-            </div>
-
-            <form
-              className={styles.mutedForm}
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleAddMutedWord();
-              }}
-            >
-              <input
-                type="text"
-                value={wordInput}
-                onChange={(e) => setWordInput(e.target.value)}
-                placeholder={t('contentFilter.mutedPlaceholder')}
-                className={styles.mutedInput}
-              />
-              <button
-                type="submit"
-                disabled={!wordInput.trim()}
-                className={styles.mutedAddBtn}
-                aria-label={t('contentFilter.addMutedWord')}
-              >
-                <Plus size={16} />
-                <span>{t('common.add')}</span>
-              </button>
-            </form>
-
-            {mutedWords.length > 0 && (
-              <div className={styles.chipList}>
-                {mutedWords.map((word) => (
-                  <span key={word} className={styles.chip}>
-                    <span>{word}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveMutedWord(word)}
-                      className={styles.chipRemoveBtn}
-                      aria-label={t('contentFilter.removeWord', { word })}
-                    >
-                      <X size={12} />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {session && (
-            <div className={styles.mutedSection}>
+            <div className={styles.row}>
               <div className={styles.rowMeta}>
-                <span className={styles.rowTitle}>{t('contentFilter.accountsTitle')}</span>
-                <span className={styles.rowDesc}>{t('contentFilter.accountsDesc')}</span>
+                <span className={styles.rowTitle}>{t('contentFilter.repostsTitle')}</span>
+                <span className={styles.rowDesc}>
+                  {t('contentFilter.repostsDesc')}
+                </span>
               </div>
-
-              {/* Tabs: Muted vs Blocked */}
-              <div className={styles.tabRow}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountTab('muted');
-                    setExportedListUrl(null);
-                    setModMessage(null);
-                  }}
-                  className={accountTab === 'muted' ? styles.tabBtnActive : styles.tabBtn}
-                >
-                  {t('contentFilter.mutedTab')} ({mutedAccounts.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountTab('blocked');
-                    setExportedListUrl(null);
-                    setModMessage(null);
-                  }}
-                  className={accountTab === 'blocked' ? styles.tabBtnActive : styles.tabBtn}
-                >
-                  {t('contentFilter.blockedTab')} ({blockedAccounts.length})
-                </button>
-              </div>
-
-              {/* Account List */}
-              <div className={styles.accountList}>
-                {loadingAccounts ? (
-                  <p className={styles.emptyAccounts}>{t('contentFilter.loadingAccounts')}</p>
-                ) : (accountTab === 'muted' ? mutedAccounts : blockedAccounts).length === 0 ? (
-                  <p className={styles.emptyAccounts}>
-                    {accountTab === 'muted'
-                      ? t('contentFilter.noMutedAccounts')
-                      : t('contentFilter.noBlockedAccounts')}
-                  </p>
-                ) : (
-                  (accountTab === 'muted' ? mutedAccounts : blockedAccounts).map((acc) => (
-                    <div key={acc.did} className={styles.accountRow}>
-                      <div className={styles.accountInfo}>
-                        {acc.avatar && (
-                          <img src={acc.avatar} alt="" className={styles.accountAvatar} />
-                        )}
-                        <div className={styles.accountText}>
-                          <span className={styles.accountName}>
-                            {acc.displayName || acc.handle}
-                          </span>
-                          <span className={styles.accountHandle}>@{acc.handle}</span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          accountTab === 'muted' ? handleUnmute(acc.did) : handleUnblock(acc)
-                        }
-                        className={styles.undoActionBtn}
-                      >
-                        {accountTab === 'muted'
-                          ? t('contentFilter.unmuteBtn')
-                          : t('contentFilter.unblockBtn')}
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              {/* Export to Bluesky Moderation List */}
               <button
                 type="button"
-                onClick={handleExportList}
-                disabled={
-                  exporting ||
-                  (accountTab === 'muted' ? mutedAccounts : blockedAccounts).length === 0
-                }
-                className={styles.exportListBtn}
+                onClick={handleToggleReposts}
+                className={hideReposts ? styles.toggleBtn : styles.toggleBtnOff}
               >
-                <Upload size={15} />
-                <span>
-                  {exporting
-                    ? t('contentFilter.exportingList')
-                    : t('contentFilter.exportListBtn')}
-                </span>
+                {hideReposts ? t('contentFilter.hidden') : t('contentFilter.shown')}
               </button>
+            </div>
+            
+          </div>
+          {/* Muted Words & Phrases Section */}
+          <div className={styles.sectionCard}>
+            <div className={styles.mutedSection}>
+              <div className={styles.rowMeta}>
+                <span className={styles.rowTitle}>{t('contentFilter.mutedTitle')}</span>
+                <span className={styles.rowDesc}>
+                  {t('contentFilter.mutedDesc')}
+                </span>
+              </div>
 
-              {/* Import from Bluesky Moderation List URL */}
-              <form className={styles.mutedForm} onSubmit={handleImportList}>
+              <form
+                className={styles.mutedForm}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAddMutedWord();
+                }}
+              >
                 <input
                   type="text"
-                  value={importUrl}
-                  onChange={(e) => setImportUrl(e.target.value)}
-                  placeholder={t('contentFilter.importPlaceholder')}
+                  value={wordInput}
+                  onChange={(e) => setWordInput(e.target.value)}
+                  placeholder={t('contentFilter.mutedPlaceholder')}
                   className={styles.mutedInput}
                 />
                 <button
                   type="submit"
-                  disabled={!importUrl.trim() || importing}
+                  disabled={!wordInput.trim()}
                   className={styles.mutedAddBtn}
+                  aria-label={t('contentFilter.addMutedWord')}
                 >
-                  <Download size={15} />
-                  <span>
-                    {importing
-                      ? t('contentFilter.importingList')
-                      : t('contentFilter.importListBtn')}
-                  </span>
+                  <Plus size={16} />
+                  <span>{t('common.add')}</span>
                 </button>
               </form>
 
-              {modMessage && (
-                <div className={styles.modStatusRow}>
-                  <span>{modMessage}</span>
-                  {exportedListUrl && (
-                    <a
-                      href={exportedListUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.exportedLink}
-                    >
-                      <span>{t('contentFilter.openListLink')}</span>
-                      <ExternalLink size={13} />
-                    </a>
-                  )}
+              {mutedWords.length > 0 && (
+                <div className={styles.chipList}>
+                  {mutedWords.map((word) => (
+                    <span key={word} className={styles.chip}>
+                      <span>{word}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMutedWord(word)}
+                        className={styles.chipRemoveBtn}
+                        aria-label={t('contentFilter.removeWord', { word })}
+                      >
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
                 </div>
               )}
             </div>
-          )}
+          </div>
+          <div className={styles.sectionCard}>
+            {session && (
+              <div className={styles.mutedSection}>
+                <div className={styles.rowMeta}>
+                  <span className={styles.rowTitle}>{t('contentFilter.accountsTitle')}</span>
+                  <span className={styles.rowDesc}>{t('contentFilter.accountsDesc')}</span>
+                </div>
+
+                {/* Tabs: Muted vs Blocked */}
+                <div className={styles.tabRow}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountTab('muted');
+                      setExportedListUrl(null);
+                      setModMessage(null);
+                    }}
+                    className={accountTab === 'muted' ? styles.tabBtnActive : styles.tabBtn}
+                  >
+                    {t('contentFilter.mutedTab')} ({mutedAccounts.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAccountTab('blocked');
+                      setExportedListUrl(null);
+                      setModMessage(null);
+                    }}
+                    className={accountTab === 'blocked' ? styles.tabBtnActive : styles.tabBtn}
+                  >
+                    {t('contentFilter.blockedTab')} ({blockedAccounts.length})
+                  </button>
+                </div>
+
+                {/* Account List */}
+                <div className={styles.accountList}>
+                  {loadingAccounts ? (
+                    <p className={styles.emptyAccounts}>{t('contentFilter.loadingAccounts')}</p>
+                  ) : (accountTab === 'muted' ? mutedAccounts : blockedAccounts).length === 0 ? (
+                    <p className={styles.emptyAccounts}>
+                      {accountTab === 'muted'
+                        ? t('contentFilter.noMutedAccounts')
+                        : t('contentFilter.noBlockedAccounts')}
+                    </p>
+                  ) : (
+                    (accountTab === 'muted' ? mutedAccounts : blockedAccounts).map((acc) => (
+                      <div key={acc.did} className={styles.accountRow}>
+                        <div className={styles.accountInfo}>
+                          {acc.avatar && (
+                            <img src={acc.avatar} alt="" className={styles.accountAvatar} />
+                          )}
+                          <div className={styles.accountText}>
+                            <span className={styles.accountName}>
+                              {acc.displayName || acc.handle}
+                            </span>
+                            <span className={styles.accountHandle}>@{acc.handle}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            accountTab === 'muted' ? handleUnmute(acc.did) : handleUnblock(acc)
+                          }
+                          className={styles.undoActionBtn}
+                        >
+                          {accountTab === 'muted'
+                            ? t('contentFilter.unmuteBtn')
+                            : t('contentFilter.unblockBtn')}
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Export to Bluesky Moderation List */}
+                <button
+                  type="button"
+                  onClick={handleExportList}
+                  disabled={
+                    exporting ||
+                    (accountTab === 'muted' ? mutedAccounts : blockedAccounts).length === 0
+                  }
+                  className={styles.exportListBtn}
+                >
+                  <Upload size={15} />
+                  <span>
+                    {exporting
+                      ? t('contentFilter.exportingList')
+                      : t('contentFilter.exportListBtn')}
+                  </span>
+                </button>
+
+                {/* Import from Bluesky Moderation List URL */}
+                <form className={styles.mutedForm} onSubmit={handleImportList}>
+                  <input
+                    type="text"
+                    value={importUrl}
+                    onChange={(e) => setImportUrl(e.target.value)}
+                    placeholder={t('contentFilter.importPlaceholder')}
+                    className={styles.mutedInput}
+                  />
+                  <button
+                    type="submit"
+                    disabled={!importUrl.trim() || importing}
+                    className={styles.mutedAddBtn}
+                  >
+                    <Download size={15} />
+                    <span>
+                      {importing
+                        ? t('contentFilter.importingList')
+                        : t('contentFilter.importListBtn')}
+                    </span>
+                  </button>
+                </form>
+
+                {modMessage && (
+                  <div className={styles.modStatusRow}>
+                    <span>{modMessage}</span>
+                    {exportedListUrl && (
+                      <a
+                        href={exportedListUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.exportedLink}
+                      >
+                        <span>{t('contentFilter.openListLink')}</span>
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

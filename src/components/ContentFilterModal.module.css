@@ -1,24 +1,27 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 95;
+  z-index: 120;
   background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  padding: 16px;
 }
+
 
 .sheet {
   width: 100%;
   max-width: 460px;
-  background: #111113;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px 24px 0 0;
-  padding: 20px 18px 32px 18px;
+  max-height: 85dvh;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  animation: slideUp 0.2s ease-out;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #141418;
+  padding: 16px;
 }
 
 @keyframes slideUp {
@@ -58,11 +61,57 @@
 }
 
 .list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
+.list::-webkit-scrollbar,
+.accountList::-webkit-scrollbar {
+  width: 5px;
+}
+
+.list::-webkit-scrollbar-track,
+.accountList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.list::-webkit-scrollbar-thumb,
+.accountList::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+.list::-webkit-scrollbar-thumb:hover,
+.accountList::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sectionCard:first-child {
+  margin-top: 12px;
+}
+
+.sectionDivider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 2px 0;
+}
 .row {
   background: #18181b;
   border-radius: 14px;
@@ -122,8 +171,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  /* padding-top: 12px;*/
+  /* border-top: 1px solid rgba(255, 255, 255, 0.1); */
 }
 
 .mutedForm {
