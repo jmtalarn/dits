@@ -165,3 +165,11 @@ export interface DitsGifItem {
   width: number;
   height: number;
 }
+
+export interface ModeratedAccount {
+  did: string;
+  handle: string;
+  displayName?: string;
+  avatar?: string;
+  blockUri?: string; // Present for blocked accounts (needed to unblock via deleteRecord)
+}

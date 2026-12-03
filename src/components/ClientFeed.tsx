@@ -518,6 +518,7 @@ export default function ClientFeed() {
                         sessionStorage.removeItem(FEED_CACHE_KEY);
                         setFilterVersion((v) => v + 1);
                     }}
+                    session={session}
                 />
             )}
             {session && showNotifications && (

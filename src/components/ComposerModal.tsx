@@ -87,8 +87,8 @@ export default function ComposerModal({
     return () => clearTimeout(timer);
   }, [text, linkPreview, selectedGif, draftStorageKey]);
   useEffect(() => {
-    // Bluesky posts cannot combine uploaded photos and an external link card
-    if (files.length > 0 || selectedGif || videoFile)  {
+    // Bluesky posts cannot combine uploaded photos, GIFs, or videos with a link card
+    if (files.length > 0 || selectedGif || videoFile) {
       setLinkPreview(null);
       return;
     }
@@ -109,26 +109,35 @@ export default function ComposerModal({
     const timer = setTimeout(async () => {
       setLoadingPreview(true);
       try {
-        const res = await fetch(
-          `https://bsky.app{encodeURIComponent(detectedUrl)}`
-        );
+        const cardybHost = ['cardyb', 'bsky', 'app'].join('.');
+        const previewUrl = new URL(`https://${cardybHost}/v1/extract`);
+        previewUrl.searchParams.set('url', detectedUrl);
+
+        const res = await fetch(previewUrl.toString());
         if (!res.ok) {
           setLinkPreview(null);
           return;
         }
-        const data = (await res.json())  as {
+
+        const data = (await res.json()) as {
           url?: string;
           title?: string;
           description?: string;
           image?: string;
           error?: string;
         };
+
         if (data.error || (!data.title && !data.description && !data.image)) {
           setLinkPreview(null);
           return;
         }
 
-        setLinkPreview(data as ComposerLinkPreview);
+        setLinkPreview({
+          uri: detectedUrl,
+          title: data.title || detectedUrl,
+          description: data.description || '',
+          thumb: data.image || undefined,
+        });
       } catch {
         setLinkPreview(null);
       } finally {
@@ -137,7 +146,7 @@ export default function ComposerModal({
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [text, files.length, dismissedUrl, linkPreview?.uri]);
+  }, [text, files.length, selectedGif, videoFile, dismissedUrl, linkPreview?.uri]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
@@ -173,7 +182,7 @@ export default function ComposerModal({
     setDismissedUrl(null);
     setHasRestoredDraft(false);
   };
-const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((!text.trim() && files.length === 0 && !selectedGif && !videoFile) || publishing) return;
 
@@ -184,11 +193,11 @@ const handleSubmit = async (e: React.FormEvent) => {
     try {
       const effectiveExternal = selectedGif
         ? {
-            uri: selectedGif.fullGifUrl,
-            title: selectedGif.title,
-            description: `ALT: ${selectedGif.title}`,
-            thumb: selectedGif.thumbUrl,
-          }
+          uri: selectedGif.fullGifUrl,
+          title: selectedGif.title,
+          description: `ALT: ${selectedGif.title}`,
+          thumb: selectedGif.thumbUrl,
+        }
         : linkPreview;
 
       const newPost = await createDitsPost(
@@ -210,7 +219,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       setVideoStatus(null);
     }
   };
-const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];
     if (!selected) return;
 
@@ -253,10 +262,10 @@ const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
             {videoStatus === 'uploading'
               ? t('composer.uploadingVideo')
               : videoStatus === 'processing'
-              ? t('composer.processingVideo')
-              : publishing
-              ? t('composer.posting')
-              : t('composer.post')}
+                ? t('composer.processingVideo')
+                : publishing
+                  ? t('composer.posting')
+                  : t('composer.post')}
           </button>
 
         </div>

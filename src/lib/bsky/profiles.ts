@@ -1,7 +1,7 @@
 import { AppBskyFeedDefs, AtpSessionData } from '@atproto/api';
 import { authorizedFetch, BSKY_PDS_HOST, BSKY_PUBLIC_API } from './auth';
 import { parseFeedItems } from './parser';
-import { DitsPost, DitsProfile } from './types';
+import { DitsPost, DitsProfile, ModeratedAccount } from './types';
 
 export async function getActorProfile(
     actor: string,
@@ -196,4 +196,170 @@ export async function toggleBlockActor(
   if (!res.ok) throw new Error('Failed to block account');
   const data = (await res.json()) as { uri: string };
   return data.uri;
+}
+
+export async function getMutedActors(session: AtpSessionData): Promise<ModeratedAccount[]> {
+  const url = new URL('/xrpc/app.bsky.graph.getMutes', BSKY_PDS_HOST);
+  url.searchParams.set('limit', '50');
+
+  const res = await authorizedFetch(url.toString(), { headers: { Accept: 'application/json' } }, session);
+  if (!res.ok) throw new Error('Failed to load muted accounts');
+
+  const data = (await res.json()) as {
+    mutes?: Array<{
+      did: string;
+      handle: string;
+      displayName?: string;
+      avatar?: string;
+    }>;
+  };
+
+  return (data.mutes || []).map((actor) => ({
+    did: actor.did,
+    handle: actor.handle,
+    displayName: actor.displayName,
+    avatar: actor.avatar,
+  }));
+}
+
+export async function getBlockedActors(session: AtpSessionData): Promise<ModeratedAccount[]> {
+  const url = new URL('/xrpc/app.bsky.graph.getBlocks', BSKY_PDS_HOST);
+  url.searchParams.set('limit', '50');
+
+  const res = await authorizedFetch(url.toString(), { headers: { Accept: 'application/json' } }, session);
+  if (!res.ok) throw new Error('Failed to load blocked accounts');
+
+  const data = (await res.json()) as {
+    blocks?: Array<{
+      did: string;
+      handle: string;
+      displayName?: string;
+      avatar?: string;
+      viewer?: { blocking?: string };
+    }>;
+  };
+
+  return (data.blocks || []).map((actor) => ({
+    did: actor.did,
+    handle: actor.handle,
+    displayName: actor.displayName,
+    avatar: actor.avatar,
+    blockUri: actor.viewer?.blocking,
+  }));
+}
+
+export async function exportAsBskyModList(
+  session: AtpSessionData,
+  listName: string,
+  accounts: ModeratedAccount[]
+): Promise<{ uri: string; webUrl: string }> {
+  if (accounts.length === 0) throw new Error('No accounts to export');
+
+  // 1. Create the app.bsky.graph.list record on the user's PDS
+  const createListRes = await authorizedFetch(
+    `${BSKY_PDS_HOST}/xrpc/com.atproto.repo.createRecord`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        repo: session.did,
+        collection: 'app.bsky.graph.list',
+        record: {
+          $type: 'app.bsky.graph.list',
+          purpose: 'app.bsky.graph.defs#modlist',
+          name: listName.trim() || 'Dits Moderation List',
+          description: 'Exported from Dits',
+          createdAt: new Date().toISOString(),
+        },
+      }),
+    },
+    session
+  );
+
+  if (!createListRes.ok) throw new Error('Failed to create Bluesky moderation list');
+  const createdList = (await createListRes.json()) as { uri: string };
+  const rkey = createdList.uri.split('/').pop();
+
+  // 2. Batch-add each account as an app.bsky.graph.listitem (chunks of 200 max per applyWrites)
+  const writes = accounts.map((acc) => ({
+    $type: 'com.atproto.repo.applyWrites#create',
+    collection: 'app.bsky.graph.listitem',
+    value: {
+      $type: 'app.bsky.graph.listitem',
+      subject: acc.did,
+      list: createdList.uri,
+      createdAt: new Date().toISOString(),
+    },
+  }));
+
+  for (let i = 0; i < writes.length; i += 200) {
+    const batchRes = await authorizedFetch(
+      `${BSKY_PDS_HOST}/xrpc/com.atproto.repo.applyWrites`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          repo: session.did,
+          writes: writes.slice(i, i + 200),
+        }),
+      },
+      session
+    );
+    if (!batchRes.ok) throw new Error('Failed while adding accounts to moderation list');
+  }
+
+  return {
+    uri: createdList.uri,
+    webUrl: `https://bsky.app{session.handle}/lists/${rkey}`,
+  };
+}
+
+export async function importBskyModList(
+  session: AtpSessionData,
+  listUrlOrUri: string,
+  action: 'mute' | 'block'
+): Promise<number> {
+  let listUri = listUrlOrUri.trim();
+
+  // Convert https://bsky.app{actor}/lists/{rkey} to at://{did}/app.bsky.graph.list/{rkey}
+  const webMatch = listUri.match(/bsky\.app\/profile\/([^/]+)\/lists\/([^/?#]+)/i);
+  if (webMatch) {
+    const [, actor, rkey] = webMatch;
+    const profileUrl = new URL('/xrpc/app.bsky.actor.getProfile', BSKY_PUBLIC_API);
+    profileUrl.searchParams.set('actor', decodeURIComponent(actor));
+    const profileRes = await fetch(profileUrl.toString());
+    if (!profileRes.ok) throw new Error('Could not resolve list creator profile');
+    const profileData = (await profileRes.json()) as { did: string };
+    listUri = `at://${profileData.did}/app.bsky.graph.list/${rkey}`;
+  }
+
+  if (!listUri.startsWith('at://')) {
+    throw new Error('Invalid Bluesky list URL or AT URI');
+  }
+
+  // Fetch up to 100 members from the Bluesky Moderation List
+  const getListUrl = new URL('/xrpc/app.bsky.graph.getList', BSKY_PDS_HOST);
+  getListUrl.searchParams.set('list', listUri);
+  getListUrl.searchParams.set('limit', '100');
+
+  const res = await authorizedFetch(getListUrl.toString(), { headers: { Accept: 'application/json' } }, session);
+  if (!res.ok) throw new Error('Could not load Bluesky moderation list');
+
+  const data = (await res.json()) as {
+    items?: Array<{ subject?: { did: string } }>;
+  };
+
+  const dids = (data.items || [])
+    .map((item) => item.subject?.did)
+    .filter((did): did is string => Boolean(did && did !== session.did));
+
+  for (const did of dids) {
+    if (action === 'mute') {
+      await toggleMuteActor(session, did, false);
+    } else {
+      await toggleBlockActor(session, did);
+    }
+  }
+
+  return dids.length;
 }

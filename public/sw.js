@@ -1,4 +1,4 @@
-const CACHE_NAME = "dits-shell-20261203152619";
+const CACHE_NAME = "dits-shell-20261203154232";
 const BASE_PATH = "/dits";
 
 const SHELL_ASSETS = [
