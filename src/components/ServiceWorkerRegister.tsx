@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-export default function ServiceWorkerRegister() {
+export function ServiceWorkerRegister() {
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
       return;
@@ -41,3 +41,4 @@ export default function ServiceWorkerRegister() {
 
   return null;
 }
+export default ServiceWorkerRegister;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "dits-shell-20261203154232";
+const CACHE_NAME = "dits-shell-20261203171311";
 const BASE_PATH = "/dits";
 
 const SHELL_ASSETS = [
@@ -25,7 +25,7 @@ self.addEventListener("activate", (event) => {
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
   self.clients.claim();
 });
